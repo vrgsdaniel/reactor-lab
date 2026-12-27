@@ -18,68 +18,68 @@
     "learn": {
       "summary": "Follow the journey from atoms to electricity.",
       "items": [
-        [
-          "Inside the Atom",
-          "Isotopes share the same number of protons but differ in neutron count."
-        ],
-        [
-          "Radioactivity",
-          "Each half-life reduces the expected number of undecayed nuclei by half."
-        ],
-        [
-          "Where Energy Comes From",
-          "Differences in nuclear binding energy explain the energy released in fission."
-        ],
-        [
-          "Splitting the Atom",
-          "Neutrons released in fission can cause other nuclei to split."
-        ],
-        [
-          "From Heat to Electricity",
-          "Steam turns a turbine connected to an electrical generator."
-        ],
-        [
-          "Two Ways to Make Steam",
-          "Compare boiling inside a reactor vessel with boiling in a separate steam generator."
-        ]
+        {
+          "name": "Inside the Atom",
+          "detail": "Isotopes share the same number of protons but differ in neutron count."
+        },
+        {
+          "name": "Radioactivity",
+          "detail": "Each half-life reduces the expected number of undecayed nuclei by half."
+        },
+        {
+          "name": "Where Energy Comes From",
+          "detail": "Differences in nuclear binding energy explain the energy released in fission."
+        },
+        {
+          "name": "Splitting the Atom",
+          "detail": "Neutrons released in fission can cause other nuclei to split."
+        },
+        {
+          "name": "From Heat to Electricity",
+          "detail": "Steam turns a turbine connected to an electrical generator."
+        },
+        {
+          "name": "Two Ways to Make Steam",
+          "detail": "Compare boiling inside a reactor vessel with boiling in a separate steam generator."
+        }
       ]
     },
     "lab": {
       "summary": "Preview the questions behind three experiments.",
       "items": [
-        [
-          "Control Rods",
-          "Why does absorbing neutrons slow a fission chain reaction?"
-        ],
-        [
-          "Boiling Point",
-          "How does pressure change the temperature at which water boils?"
-        ],
-        [
-          "Energy Conversion",
-          "Where does the energy go when only part of the heat becomes electricity?"
-        ]
+        {
+          "name": "Control Rods",
+          "detail": "Why does absorbing neutrons slow a fission chain reaction?"
+        },
+        {
+          "name": "Boiling Point",
+          "detail": "How does pressure change the temperature at which water boils?"
+        },
+        {
+          "name": "Energy Conversion",
+          "detail": "Where does the energy go when only part of the heat becomes electricity?"
+        }
       ]
     },
     "library": {
       "summary": "Look up reactor terms and key concepts.",
       "items": [
-        [
-          "Boiling water reactor (BWR)",
-          "Some water boils in the core. Steam is separated and dried before reaching the turbine."
-        ],
-        [
-          "Control rod",
-          "A movable component that absorbs neutrons and helps regulate a fission chain reaction."
-        ],
-        [
-          "Decay heat",
-          "Heat released by radioactive decay, including after the chain reaction stops."
-        ],
-        [
-          "Pressurized water reactor (PWR)",
-          "Pressure keeps most core water liquid. It transfers heat to a separate circuit where steam forms."
-        ]
+        {
+          "name": "Boiling water reactor (BWR)",
+          "detail": "Some water boils in the core. Steam is separated and dried before reaching the turbine."
+        },
+        {
+          "name": "Control rod",
+          "detail": "A movable component that absorbs neutrons and helps regulate a fission chain reaction."
+        },
+        {
+          "name": "Decay heat",
+          "detail": "Heat released by radioactive decay, including after the chain reaction stops."
+        },
+        {
+          "name": "Pressurized water reactor (PWR)",
+          "detail": "Pressure keeps most core water liquid. It transfers heat to a separate circuit where steam forms."
+        }
       ]
     }
   }

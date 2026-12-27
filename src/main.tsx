@@ -122,16 +122,12 @@ function App() {
             <small>{t("series")}</small>
             <h1>{t(page)}</h1>
             <p>{t("sections." + page + ".summary")}</p>
-            {(
-              t("sections." + page + ".items", {
-                returnObjects: true,
-              }) as string[][]
-            ).map(([name, detail], index) => (
-              <article key={name}>
+            {en.sections[page].items.map((item, index) => (
+              <article key={item.name}>
                 <span>0{index + 1}</span>
                 <div>
-                  <h3>{name}</h3>
-                  <p>{detail}</p>
+                  <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
+                  <p>{t("sections." + page + ".items." + index + ".detail")}</p>
                 </div>
               </article>
             ))}
