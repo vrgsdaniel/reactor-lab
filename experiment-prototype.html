@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactor Lab · Experiment prototype</title>
+<style>
+*{box-sizing:border-box}body{background:#071526;color:#ecf5ff;font:16px/1.5 system-ui;margin:0 auto;max-width:620px;padding:24px 16px}small,strong{color:#65e8d1}small{font:bold 12px monospace;letter-spacing:1.6px}h1,h2,p{margin:6px 0 12px}h1{font-size:27px}h2{font-size:19px}p{color:#bdd0e2}section{background:#10263d;padding:18px;border-radius:20px;margin:14px 0}button{color:inherit;background:#173650;border:1px solid #396079;font:inherit;font-size:14px;padding:11px;border-radius:12px;cursor:pointer}button[aria-pressed=true],button.next{color:#071526;background:#65e8d1}nav,div.row{display:flex;gap:6px;flex-wrap:wrap}nav button{flex:1;padding:10px 5px}svg{width:100%;display:block}output{font-size:24px;font-weight:650}summary{cursor:pointer;color:#65e8d1}details{margin-top:16px}button:disabled{opacity:.55}footer{color:#9cb5ca;font-size:13px}
+</style>
+<small>REACTOR LAB / Q43 · PROTOTYPE</small>
+<h1>Which labs should launch?</h1>
+<p>Make a prediction, change one variable and check the result. Which experiments help you explain something new?</p>
+<nav id="tabs"></nav>
+<section id="panel" aria-live="polite"></section>
+<div id="guide"></div>
+<footer>Temporary demo · Switching labs resets the experiment. Nothing is saved.</footer>
+<script>
+const labs=[
+{title:'Control rods',input:'Rod position',values:['Raised','Partway','Deep'],unit:'',start:0,run:[1,2],
+question:'The reactor starts at steady power. As control rods enter the core, what happens to the fission rate?',choices:['It rises','It falls','It stays steady'],correct:1,
+explain:'The rods absorb neutrons that could otherwise trigger more fissions. As the chain reaction slows, fission produces less heat.',
+check:'If the chain reaction stops, does heat production immediately fall to zero?',answers:['Yes','No'],key:1,why:'Radioactive fission products continue to release energy as they decay. This decay heat diminishes over time.',
+model:'Each view compares the initial response with the same steady starting point. The symbols illustrate trends only. Actual power depends on reactor design, time and feedback. Core temperature also depends on cooling.'},
+{title:'Boiling point',input:'Absolute pressure',values:[50,75,101.325,150,200],unit:'kPa',start:2,run:[0,4],question:'At 90 °C water stays liquid at sea level. What happens if pressure drops to 50 kPa?',choices:['It boils','It stays liquid'],correct:0,
+explain:'At 50 kPa the boiling point is about 81.3 °C. Water initially at 90 °C can boil and cool. Higher pressure raises the boiling point. This helps explain why a PWR keeps its primary water pressurized.',
+check:'At 200 kPa, can pure water at 105 °C remain liquid?',answers:['Yes','No'],key:0,why:'Its boiling point is about 120.2 °C at that pressure.',
+model:'Rounded saturation temperatures for pure water from standard steam tables (IAPWS-IF97). The marker compares an initial temperature with the boiling point. It does not predict the final temperature.'},
+{title:'Energy',input:'Conversion efficiency',values:[20,30,40,50,60],unit:'%',start:1,run:[2,3],question:'With 100 J of heat input, what happens to rejected heat as efficiency rises from 30% to 40%?',choices:['It rises','It falls','No change'],correct:1,
+explain:'At 40% efficiency, 40 J leaves as electricity and 60 J as rejected heat. The total stays at 100 J.',
+check:'At 50% efficiency, how much input delivers 100 J of electricity?',answers:['50 J','100 J','200 J'],key:2,why:'Half of 200 J is 100 J.',
+model:'Electrical energy = input × efficiency. The balance leaves as heat. This idealized accounting exercise assumes no storage or other outputs. The percentages are illustrative.'}]
+function result(i,x){
+if(i===0)return ['Steady fission rate','Fission rate falls','Stronger drop in fission'][x]
+if(i===1)return [81.3,91.8,100,111.4,120.2][x]
+return labs[i].values[x]
+}
+</script>
+<script>
+let i,x,pick,step,answer
+function start(n){i=n;x=labs[i].start;pick=answer=-1;step=0;draw()}
+function buttons(items,selected,action){return items.map((v,j)=>'<button aria-pressed="'+(j===selected)+'" onclick="'+action+'('+j+')">'+v+'</button>').join(' ')}
+function choose(j){pick=j;x=labs[i].start;step=0;answer=-1;draw()}
+function explore(j){x=j;draw()}
+function nextStep(){x=labs[i].run[step++];draw()}
+function grade(j){answer=j;draw()}
+function chart(y){
+let art=''
+if(i===0){
+art='<rect x="8" y="35" width="304" height="77" rx="14" fill="#081b30" stroke="#47708c"/>'
+for(let j=0;j<4;j++){
+ const a=46+j*76
+ art+='<rect x="'+(a-7)+'" y="3" width="14" height="'+[26,62,99][x]+'" rx="5" fill="#65e8d1"/>'
+ for(let k=0;k<4;k++){
+ const b=a+(k%2?18:-18),c=49+k*17
+ if(k<[4,2,1][x])art+='<path transform="translate('+b+' '+c+')" d="M0 -9 L2 -2 9 0 2 2 0 9 -2 2 -9 0 -2 -2Z" fill="#ff9686"/>'
+ else art+='<circle cx="'+b+'" cy="'+c+'" r="2" fill="#46617a"/>'
+ }
+}
+return '<svg aria-hidden="true" viewBox="0 0 320 116">'+art+'</svg><p><strong>▮ Control rods</strong>　<span style="color:#ff9686">✦ Fission events</span></p><p>'+['The rods sit above the core. The chain reaction sustains a steady rate of fission.','The rods capture some neutrons. Fewer fissions occur each second, reducing heat from fission.','More absorber extends into the core. Fission heating drops further, while radioactive decay still releases heat.'][x]+'</p>'
+}
+if(i===1){
+art='<path d="M10 80H310" stroke="#45647b" stroke-width="9"/><path d="M10 80H'+(10+2.2*y)+'" stroke="#65e8d1" stroke-width="9"/><path d="M208 47V101" stroke="#ff9686" stroke-width="3"/><text x="208" y="34" text-anchor="middle" fill="#ffb5a9">Water at 90 °C</text><text x="8" y="110" fill="white">0 °C</text><text x="310" y="110" text-anchor="end" fill="white">135 °C</text>'
+}
+if(i===2)art='<rect y="38" width="320" height="44" fill="#ff9686"/><rect y="38" width="'+3.2*y+'" height="44" fill="#65e8d1"/><text y="23" fill="#65e8d1">Electricity</text><text x="320" y="105" text-anchor="end" fill="#ffb5a9">Rejected heat</text>'
+return '<svg aria-hidden="true" viewBox="0 0 320 116">'+art+'</svg>'
+}
+function draw(){
+let l=labs[i],y=result(i,x),labels=l.values.map(v=>v+' '+l.unit),done=step===2
+tabs.innerHTML=buttons(labs.map(a=>a.title),i,'start')
+panel.innerHTML='<small>0'+(i+1)+' / '+l.input.toUpperCase()+' · '+labels[x]+'</small><br><output>'+[y,y+' °C boiling point',y+' J electric · '+(100-y)+' J heat'][i]+'</output>'+chart(y)+'<div class="row">'+buttons(labels,x,'explore')+'</div><details><summary>Model and assumptions</summary>'+l.model+'</details>'
+guide.innerHTML='<h2>Predict</h2><p>'+l.question+'</p>'+buttons(l.choices,pick,'choose')+'<section>'+(pick<0?'Pick a prediction to start the guided trial. You can also explore freely above.':(done?'<strong>'+(pick===l.correct?'Correct.':'Check your prediction.')+'</strong> '+l.explain+'<h2>Check your understanding</h2><p>'+l.check+'</p>'+buttons(l.answers,answer,'grade')+(answer<0?'':'<p>'+(answer===l.key?'Correct. ':'Try again. ')+l.why+'</p>'):'<p>Step '+(step+1)+' of 2 · Watch the result above.</p><button class="next" onclick="nextStep()">Set '+l.input.toLowerCase()+' to '+labels[l.run[step]]+'</button>'))+'</section><button onclick="start(i)">Reset lab</button>'
+}
+start(0)
+</script></html>
