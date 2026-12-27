@@ -1,0 +1,86 @@
+{
+  "brand": "Reactor Lab",
+  "nav": "Main",
+  "home": "Home",
+  "learn": "Learn",
+  "lab": "Lab",
+  "library": "Library",
+  "about": "About Reactor Lab",
+  "close": "Close",
+  "description": "An open-source guide to the physics of civilian nuclear reactors.",
+  "series": "Foundations",
+  "title": "Nuclear physics,",
+  "highlight": "made visible.",
+  "intro": "Explore the science of nuclear energy, from the heart of an atom to the power grid.",
+  "start": "Explore lessons",
+  "explore": "Explore Reactor Lab",
+  "sections": {
+    "learn": {
+      "summary": "Follow the journey from atoms to electricity.",
+      "items": [
+        {
+          "name": "Inside the Atom",
+          "detail": "How can you tell two isotopes of an element apart?"
+        },
+        {
+          "name": "Radioactivity",
+          "detail": "What does half-life tell us about a sample?"
+        },
+        {
+          "name": "Where Energy Comes From",
+          "detail": "How are mass and binding energy related?"
+        },
+        {
+          "name": "Splitting the Atom",
+          "detail": "What keeps a fission chain reaction going?"
+        },
+        {
+          "name": "From Heat to Electricity",
+          "detail": "How does heat become electricity?"
+        },
+        {
+          "name": "Two Ways to Make Steam",
+          "detail": "Where does steam form in each reactor design?"
+        }
+      ]
+    },
+    "lab": {
+      "summary": "Preview the questions behind three experiments.",
+      "items": [
+        {
+          "name": "Control Rods",
+          "detail": "How do control rods affect a fission chain reaction?"
+        },
+        {
+          "name": "Boiling Point",
+          "detail": "How does pressure change the temperature at which water boils?"
+        },
+        {
+          "name": "Energy Conversion",
+          "detail": "Where does the energy go when only part of the heat becomes electricity?"
+        }
+      ]
+    },
+    "library": {
+      "summary": "Preview key terms and the questions they raise.",
+      "items": [
+        {
+          "name": "Boiling water reactor (BWR)",
+          "detail": "Where does water boil in a BWR?"
+        },
+        {
+          "name": "Control rod",
+          "detail": "What role does a control rod play in a reactor?"
+        },
+        {
+          "name": "Decay heat",
+          "detail": "Why can fuel still produce heat after shutdown?"
+        },
+        {
+          "name": "Pressurized water reactor (PWR)",
+          "detail": "How does a PWR transfer heat between circuits?"
+        }
+      ]
+    }
+  }
+}
