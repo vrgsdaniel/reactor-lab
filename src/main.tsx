@@ -2,31 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import i18n from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
-import {
-  Atom,
-  House,
-  BookOpen,
-  FlaskConical,
-  LibraryBig,
-  Info,
-  ArrowRight,
-  ArrowUpRight,
-  X,
-} from "lucide-react";
+import { Atom, Info, X } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import en from "./en.json";
 import { currentPage, pages } from "./navigation";
+import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
   .init({ lng: "en", resources: { en: { translation: en } } });
-const icons = {
-  home: House,
-  learn: BookOpen,
-  lab: FlaskConical,
-  library: LibraryBig,
-};
 function App() {
   const { t } = useTranslation();
   const [page, setPage] = useState(() => currentPage(location.hash));
@@ -85,54 +70,7 @@ function App() {
         <p>{t("description")}</p>
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? (
-          <>
-            <section className="hero">
-              <small>{t("series")}</small>
-              <h1>
-                {t("title")}
-                <br />
-                <span>{t("highlight")}</span>
-              </h1>
-              <p>{t("intro")}</p>
-              <a href="#learn" className="cta">
-                {t("start")} <ArrowRight size={19} />
-              </a>
-            </section>
-            <h2>{t("explore")}</h2>
-            <div className="grid gap-4 md:grid-cols-3">
-              {pages.map((key) => {
-                if (key === "home") return null;
-                const Icon = icons[key];
-                return (
-                  <a className={"card " + key} href={"#" + key} key={key}>
-                    <div className="flex items-center justify-between">
-                      <Icon size={30} />
-                      <ArrowUpRight size={21} />
-                    </div>
-                    <h3>{t(key)}</h3>
-                    <p>{t("sections." + key + ".summary")}</p>
-                  </a>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <section className="inside">
-            <small>{t("series")}</small>
-            <h1>{t(page)}</h1>
-            <p>{t("sections." + page + ".summary")}</p>
-            {en.sections[page].items.map((item, index) => (
-              <article key={item.name}>
-                <span>0{index + 1}</span>
-                <div>
-                  <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
-                  <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-                </div>
-              </article>
-            ))}
-          </section>
-        )}
+        {page === "home" ? <HomePage /> : <SectionPage page={page} />}
       </main>
     </>
   );

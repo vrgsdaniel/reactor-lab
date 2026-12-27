@@ -21,3 +21,16 @@ test("navigate the four destinations and restore the active page", async ({
     page.getByRole("heading", { name: "Lab", exact: true }),
   ).toBeVisible();
 });
+
+test("the launch background stays navy before and after the app loads", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
+  await page.unroute("**/*.js");
+  await page.reload();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
+});

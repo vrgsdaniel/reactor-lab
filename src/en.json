@@ -20,27 +20,27 @@
       "items": [
         {
           "name": "Inside the Atom",
-          "detail": "Isotopes share the same number of protons but differ in neutron count."
+          "detail": "How can you tell two isotopes of an element apart?"
         },
         {
           "name": "Radioactivity",
-          "detail": "Each half-life reduces the expected number of undecayed nuclei by half."
+          "detail": "What does half-life tell us about a sample?"
         },
         {
           "name": "Where Energy Comes From",
-          "detail": "Differences in nuclear binding energy explain the energy released in fission."
+          "detail": "How are mass and binding energy related?"
         },
         {
           "name": "Splitting the Atom",
-          "detail": "Neutrons released in fission can cause other nuclei to split."
+          "detail": "What keeps a fission chain reaction going?"
         },
         {
           "name": "From Heat to Electricity",
-          "detail": "Steam turns a turbine connected to an electrical generator."
+          "detail": "How does heat become electricity?"
         },
         {
           "name": "Two Ways to Make Steam",
-          "detail": "Compare boiling inside a reactor vessel with boiling in a separate steam generator."
+          "detail": "Where does steam form in each reactor design?"
         }
       ]
     },
@@ -49,7 +49,7 @@
       "items": [
         {
           "name": "Control Rods",
-          "detail": "Why does absorbing neutrons slow a fission chain reaction?"
+          "detail": "How do control rods affect a fission chain reaction?"
         },
         {
           "name": "Boiling Point",
@@ -62,23 +62,23 @@
       ]
     },
     "library": {
-      "summary": "Look up reactor terms and key concepts.",
+      "summary": "Preview key terms and the questions they raise.",
       "items": [
         {
           "name": "Boiling water reactor (BWR)",
-          "detail": "Some water boils in the core. Steam is separated and dried before reaching the turbine."
+          "detail": "Where does water boil in a BWR?"
         },
         {
           "name": "Control rod",
-          "detail": "A movable component that absorbs neutrons and helps regulate a fission chain reaction."
+          "detail": "What role does a control rod play in a reactor?"
         },
         {
           "name": "Decay heat",
-          "detail": "Heat released by radioactive decay, including after the chain reaction stops."
+          "detail": "Why can fuel still produce heat after shutdown?"
         },
         {
           "name": "Pressurized water reactor (PWR)",
-          "detail": "Pressure keeps most core water liquid. It transfers heat to a separate circuit where steam forms."
+          "detail": "How does a PWR transfer heat between circuits?"
         }
       ]
     }
