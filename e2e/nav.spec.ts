@@ -1,0 +1,23 @@
+import { test, expect } from "@playwright/test";
+test("navigate the four destinations and restore the active page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation");
+  for (const name of ["Home", "Learn", "Lab", "Library"]) {
+    await nav.getByRole("link", { name, exact: true }).click();
+    await expect(nav.locator("[aria-current=page]")).toHaveAccessibleName(name);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    ).toBe(true);
+  }
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Library", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "Lab", exact: true }),
+  ).toBeVisible();
+});
