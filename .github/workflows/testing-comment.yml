@@ -28,8 +28,11 @@ jobs:
         env:
           PHASE: ${{ inputs.phase }}
           CHECK: ${{ fromJSON(inputs.results).check.result }}
+          DEPLOY: ${{ fromJSON(inputs.results).preview.result }}
           WEB: ${{ fromJSON(inputs.results)['verify-preview'].result }}
           URL: ${{ fromJSON(inputs.results).preview.outputs.url }}
+          PACKAGE: ${{ fromJSON(inputs.results)['build-dev'].result }}
+          UPGRADE: ${{ fromJSON(inputs.results)['android-identity'].result }}
           ANDROID: ${{ fromJSON(inputs.results)['sign-dev'].result }}
           APK: ${{ fromJSON(inputs.results)['sign-dev'].outputs.apk }}
         with:

@@ -20,8 +20,10 @@ module.exports = async function update({ github, context, env = process.env }) {
 
   const run = `${env.GITHUB_SERVER_URL}/${upstream}/actions/runs/${context.runId}`;
   const status = result => ({ success: "Passed", failure: "Failed", skipped: "Skipped", cancelled: "Cancelled" })[result] || "Pending";
-  let web = status(env.WEB);
+  let web = env.DEPLOY === "failure" ? "Deployment failed" : status(env.WEB);
   let android = status(env.ANDROID);
+  if (env.PACKAGE === "failure") android = "Build failed";
+  else if (env.UPGRADE === "failure") android = "Upgrade test failed";
   if (env.WEB === "success" && /^https:\/\/[a-z0-9-]+\.reactor-lab\.pages\.dev\/?$/.test(env.URL)) {
     web = `[Open preview](${env.URL})`;
   }

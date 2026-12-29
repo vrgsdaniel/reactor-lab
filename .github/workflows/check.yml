@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - run: node --test .github/scripts/testing-comment.test.cjs
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
@@ -298,11 +299,7 @@ jobs:
         run: echo "::error::No verified Dev download. Check signing setup and artifact quotas. Retry manually after capacity returns."
 
   comment-pending:
-    if: >-
-      !cancelled() && github.event_name == 'pull_request' &&
-      github.repository == 'vrgsdaniel/reactor-lab' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     permissions:
       contents: read
       actions: read
@@ -313,11 +310,19 @@ jobs:
 
   comment-web:
     needs: [check, preview, verify-preview]
-    if: >-
-      !cancelled() && github.event_name == 'pull_request' &&
-      github.repository == 'vrgsdaniel/reactor-lab' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: ./.github/workflows/testing-comment.yml
+    with:
+      phase: 1
+      results: ${{ toJSON(needs) }}
+
+  comment-android:
+    needs: [check, android-identity, build-dev, sign-dev]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     permissions:
       contents: read
       actions: read
@@ -328,12 +333,8 @@ jobs:
       results: ${{ toJSON(needs) }}
 
   comment-final:
-    needs: [check, preview, verify-preview, sign-dev]
-    if: >-
-      !cancelled() && github.event_name == 'pull_request' &&
-      github.repository == 'vrgsdaniel/reactor-lab' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+    needs: [check, preview, verify-preview, android-identity, build-dev, sign-dev]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     permissions:
       contents: read
       actions: read
