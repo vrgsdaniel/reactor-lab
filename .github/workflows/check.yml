@@ -248,6 +248,8 @@ jobs:
           retention-days: 1
 
   sign-dev:
+    outputs:
+      apk: ${{ steps.signed.outputs.artifact-id }}
     needs: [build-dev, android-identity]
     if: >-
       !cancelled() && needs.build-dev.result == 'success' &&
@@ -294,3 +296,49 @@ jobs:
         run: echo "[Download Reactor Lab Dev build $GITHUB_RUN_NUMBER](${{ steps.signed.outputs.artifact-url }}) for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - if: failure()
         run: echo "::error::No verified Dev download. Check signing setup and artifact quotas. Retry manually after capacity returns."
+
+  comment-pending:
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.repository == 'vrgsdaniel/reactor-lab' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: ./.github/workflows/testing-comment.yml
+    with:
+      phase: 0
+
+  comment-web:
+    needs: [check, preview, verify-preview]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.repository == 'vrgsdaniel/reactor-lab' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: ./.github/workflows/testing-comment.yml
+    with:
+      phase: 1
+      results: ${{ toJSON(needs) }}
+
+  comment-final:
+    needs: [check, preview, verify-preview, sign-dev]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.repository == 'vrgsdaniel/reactor-lab' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: ./.github/workflows/testing-comment.yml
+    with:
+      phase: 2
+      results: ${{ toJSON(needs) }}

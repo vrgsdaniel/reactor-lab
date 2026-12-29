@@ -1,0 +1,36 @@
+name: Testing comment
+on:
+  workflow_call:
+    inputs:
+      phase:
+        type: number
+        required: true
+      results:
+        type: string
+        default: '{}'
+jobs:
+  update:
+    if: >-
+      github.repository == 'vrgsdaniel/reactor-lab' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    concurrency:
+      group: testing-comment-${{ github.event.number }}
+      queue: max
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@v8
+        env:
+          PHASE: ${{ inputs.phase }}
+          CHECK: ${{ fromJSON(inputs.results).check.result }}
+          WEB: ${{ fromJSON(inputs.results)['verify-preview'].result }}
+          URL: ${{ fromJSON(inputs.results).preview.outputs.url }}
+          ANDROID: ${{ fromJSON(inputs.results)['sign-dev'].result }}
+          APK: ${{ fromJSON(inputs.results)['sign-dev'].outputs.apk }}
+        with:
+          script: await require('./.github/scripts/testing-comment.cjs')({github, context})
