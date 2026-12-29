@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
@@ -92,7 +92,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e -- --retries=2
         env:
           PREVIEW_URL: ${{ needs.preview.outputs.url }}
@@ -115,7 +115,7 @@ jobs:
       - run: npm ci && npm run build && npx cap sync android
       - working-directory: android
         run: |
-          if ! ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest 2> >(tee build-errors.log >&2); then
+          if ! ./gradlew :app:assembleDebug :app:assembleDevDebugAndroidTest :app:assembleProductionDebugAndroidTest 2> >(tee build-errors.log >&2); then
             head -n 25 build-errors.log | sed 's/^/::error::/'
             exit 1
           fi
