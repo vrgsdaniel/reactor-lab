@@ -6,6 +6,8 @@
   "lab": "Lab",
   "library": "Library",
   "about": "About Reactor Lab",
+  "build": "Build {{number}}",
+  "commit": "Commit",
   "close": "Close",
   "description": "An open-source guide to the physics of civilian nuclear reactors.",
   "series": "Foundations",

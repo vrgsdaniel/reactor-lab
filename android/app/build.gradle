@@ -7,6 +7,10 @@ android {
         applicationId "com.vrgsdaniel.reactorlab"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        def revision = providers.exec {
+            commandLine 'git', 'rev-parse', '--short=12', 'HEAD'
+        }.standardOutput.asText.get().trim()
+        buildConfigField "String", "GIT_COMMIT", '"' + revision + '"'
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -14,6 +18,15 @@ android {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures { buildConfig = true }
+    flavorDimensions "channel"
+    productFlavors {
+        production { dimension "channel" }
+        dev {
+            dimension "channel"
+            applicationIdSuffix ".dev"
         }
     }
     buildTypes {
