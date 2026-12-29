@@ -1,8 +1,8 @@
 name: App checks
 on: [push, pull_request]
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.run_id }}-${{ github.run_attempt }}
-  cancel-in-progress: true
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
 permissions:
   contents: read
 jobs:
