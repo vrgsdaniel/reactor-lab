@@ -114,7 +114,7 @@ jobs:
           java-version: 21
       - run: npm ci && npm run build && npx cap sync android
       - working-directory: android
-        run: ./gradlew assembleDebug assembleDebugAndroidTest
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2

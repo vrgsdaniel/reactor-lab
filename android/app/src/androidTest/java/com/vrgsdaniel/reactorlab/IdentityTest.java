@@ -39,7 +39,8 @@ public class IdentityTest {
             assertTrue(about, about.contains(BuildConfig.GIT_COMMIT));
             assertTrue(about, about.contains("Build " + BuildConfig.VERSION_CODE));
 
-            String phase = InstrumentationRegistry.getArguments().getString("phase", "write");
+            String phase = InstrumentationRegistry.getArguments().getString("phase");
+            assertTrue("Expected write or read phase", "write".equals(phase) || "read".equals(phase));
             if (phase.equals("write")) {
                 evaluate(app, "localStorage.setItem('identity-test', '" + id + "')");
             }
