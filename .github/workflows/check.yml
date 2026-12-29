@@ -20,7 +20,11 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        if: >-
+          github.actor != 'dependabot[bot]' &&
+          ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+           (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+           (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'))
         id: site
         with:
           name: site-${{ github.run_attempt }}
@@ -32,7 +36,7 @@ jobs:
 
   preview:
     needs: check
-    if: needs.check.outputs.site != ''
+    if: github.event_name == 'pull_request' && needs.check.outputs.site != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -82,8 +86,64 @@ jobs:
           fi
           echo "[Open preview for $GITHUB_SHA]($URL)" >> "$GITHUB_STEP_SUMMARY"
 
-  verify-preview:
-    needs: preview
+  production:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.outputs.site != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-production
+      queue: max
+    outputs:
+      url: ${{ steps.live.outputs.url }}
+    env:
+      SITE_URL: https://reactor-lab.pages.dev
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.check.outputs.site }}
+          merge-multiple: true
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Require current main after acquiring the deployment lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "::error::This revision is obsolete. Retry the latest main run."
+            exit 1
+          fi
+      - uses: cloudflare/wrangler-action@v4
+        id: deploy
+        with:
+          packageManager: npm
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=reactor-lab --branch=main --commit-hash=${{ github.sha }}
+      - name: Report deployment failure
+        if: failure() && steps.deploy.outcome == 'failure'
+        run: echo "::error::Pages deployment failed. If the free quota is exhausted, wait for reset and re-run all jobs on the latest main revision."
+      - name: Verify the stable URL serves the checked build
+        id: live
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 "$SITE_URL/?revision=$GITHUB_SHA" -o live.html && cmp -s dist/index.html live.html; then
+              echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"
+              echo "[Open production for $GITHUB_SHA]($SITE_URL)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production did not serve the checked index. Confirm the Pages production branch and domain."
+          exit 1
+
+  verify-pages:
+    needs: [preview, production]
+    if: >-
+      !cancelled() &&
+      (needs.preview.result == 'success' || needs.production.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,9 +153,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run e2e -- --retries=2
+      - run: |
+          test -n "$PREVIEW_URL"
+          npm run e2e -- --retries=2
         env:
-          PREVIEW_URL: ${{ needs.preview.outputs.url }}
+          PREVIEW_URL: ${{ needs.production.outputs.url || needs.preview.outputs.url }}
 
   android-identity:
     needs: check
