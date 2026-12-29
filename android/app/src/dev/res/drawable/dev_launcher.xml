@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#081321" android:pathData="M54,2a52,52 0,1 0,0,104a52,52 0,1 0,0,-104Z"/>
+    <group android:translateX="54" android:translateY="40">
+        <path android:name="orbit" android:strokeColor="#53E2CB" android:strokeWidth="3"
+            android:pathData="M-25,0a25,8 0,1 0,50,0a25,8 0,1 0,-50,0"/>
+        <group android:rotation="60">
+            <path android:strokeColor="#53E2CB" android:strokeWidth="3"
+                android:pathData="M-25,0a25,8 0,1 0,50,0a25,8 0,1 0,-50,0"/>
+        </group>
+        <group android:rotation="-60">
+            <path android:strokeColor="#53E2CB" android:strokeWidth="3"
+                android:pathData="M-25,0a25,8 0,1 0,50,0a25,8 0,1 0,-50,0"/>
+        </group>
+        <path android:fillColor="#FF806F" android:pathData="M-4,0a4,4 0,1 0,8,0a4,4 0,1 0,-8,0"/>
+    </group>
+    <path android:strokeColor="#FF806F" android:strokeWidth="4" android:strokeLineJoin="round"
+        android:pathData="M31,84V70H35Q43,70 43,77Q43,84 35,84Z M60,70H50V84H60 M50,77H59 M65,69L71,84L77,69"/>
+</vector>
