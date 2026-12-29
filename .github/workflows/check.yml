@@ -72,7 +72,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=reactor-lab --branch=pr-${{ github.event.number }} --commit-hash=${{ github.sha }}
       - name: Report deployment
-        if: always() && steps.pages.outcome != 'skipped'
+        if: ${{ !cancelled() && steps.pages.outcome != 'skipped' }}
         env:
           URL: ${{ steps.pages.outputs.deployment-url }}
         run: |
