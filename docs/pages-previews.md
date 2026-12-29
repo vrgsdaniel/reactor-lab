@@ -11,3 +11,11 @@ In GitHub → Settings → Secrets and variables → Actions, set repository sec
 3. Push a revision. Verify the previous in-progress run cancels and use the new summary link. Each deployment uses the checked merge revision and a PR-specific preview branch. Keep sensitive data out of public previews.
 
 If a free quota is exhausted, stop and wait for capacity to return. Keep paid usage disabled and spending limits at zero. Use **Re-run all jobs** on the latest revision to rebuild and recheck, including when the one-day site artifact has expired. The workflow never changes plans or retries uploads automatically.
+
+## Production
+
+A push to `main` publishes the checked web artifact to [Reactor Lab](https://reactor-lab.pages.dev). PRs only publish to their preview branches. Production deployments queue separately. Each checks the current main commit after acquiring the lock, so retrying an old run cannot roll the site back.
+
+The deployment lock stays held until both browser checks finish. The production job compares the live page with the checked HTML, then Playwright tests the stable URL in desktop Chromium and Pixel 5 emulation. For a physical check, open the stable link in Android Chrome, navigate to Library, reload and confirm Library stays selected.
+
+A failed build, unit test or local browser check prevents deployment. If upload fails, inspect the Pages error and retry **all jobs** for the latest main commit once capacity is available. If live verification fails after upload, the site may already have changed. Check the Pages production branch and domain before retrying. To revert an app change, merge a revert PR through the same checks.
