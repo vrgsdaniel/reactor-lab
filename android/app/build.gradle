@@ -27,6 +27,7 @@ android {
         dev {
             dimension "channel"
             applicationIdSuffix ".dev"
+            versionCode providers.gradleProperty("devVersionCode").map { it.toInteger() }.getOrElse(1)
         }
     }
     buildTypes {
