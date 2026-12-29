@@ -5,8 +5,8 @@ umask 077
 repo=vrgsdaniel/reactor-lab
 dir="$HOME/.reactor-lab-signing"
 names=$(gh secret list --repo "$repo" --json name --jq '.[].name')
-if grep -qx ANDROID_DEV_KEYSTORE <<<"$names"; then
-  echo 'A Dev key already exists. Refusing to replace it.' >&2
+if grep -Eq "^ANDROID_DEV_(KEYSTORE|PASSWORD)$" <<<"$names"; then
+  echo 'A Dev secret already exists. Check the existing backup and secrets before continuing.' >&2
   exit 1
 fi
 if [[ ! -d "$dir" ]]; then

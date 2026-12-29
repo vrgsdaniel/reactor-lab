@@ -23,4 +23,11 @@ The script generates a dedicated PKCS12 key (alias `reactor-dev`) and stores its
 
 Every new **App checks** run uses its workflow run number as the Dev version code across PRs and main. Keep the workflow identity stable. Retries reuse that code. Android rejects downgrades. To revisit an older revision, create a trusted branch at that commit and start a fresh run via **Actions → App checks → Run workflow** on that branch. The workflow must exist on main and the selected branch. For older code predating Dev delivery, restore the desired app changes on a current branch and open a PR.
 
-Failed checks block APK generation. Forks and Dependabot run checks only. Signing runs separately from project code. A missing key or failed signature verification stops publication. Use standard GitHub-hosted Linux runners and keep paid usage disabled. On a quota error, wait for capacity to return and select **Re-run all jobs** manually. This also regenerates one-day intermediate artifacts. Never enable paid overages to retry.
+Failed build, unit or Playwright checks block APK generation. PR signing also requires a passing Android upgrade test. Forks and Dependabot run checks only. Signing runs separately from project code. A missing key or failed signature verification stops publication. Use standard GitHub-hosted Linux runners and keep paid usage disabled. On a quota error, wait for capacity to return and select **Re-run all jobs** manually. This also regenerates one-day intermediate artifacts. Never enable paid overages to retry.
+
+If a secret upload is interrupted, keep the same local backup. To restore a missing secret from that backup, use only the corresponding command below on a trusted machine. Confirm the backup belongs to this project before restoring.
+
+```sh
+gh secret set ANDROID_DEV_PASSWORD -R vrgsdaniel/reactor-lab < ~/.reactor-lab-signing/password
+base64 < ~/.reactor-lab-signing/dev.p12 | tr -d '\r\n' | gh secret set ANDROID_DEV_KEYSTORE -R vrgsdaniel/reactor-lab
+```

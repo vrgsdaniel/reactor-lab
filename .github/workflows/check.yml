@@ -183,7 +183,10 @@ jobs:
           retention-days: 1
 
   sign-dev:
-    needs: build-dev
+    needs: [build-dev, android-identity]
+    if: >-
+      !cancelled() && needs.build-dev.result == 'success' &&
+      (github.event_name != 'pull_request' || needs.android-identity.result == 'success')
     runs-on: ubuntu-latest
     permissions: {}
     steps:
