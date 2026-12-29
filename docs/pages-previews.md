@@ -16,6 +16,6 @@ If a free quota is exhausted, stop and wait for capacity to return. Keep paid us
 
 A push to `main` publishes the checked web artifact to [Reactor Lab](https://reactor-lab.pages.dev). PRs only publish to their preview branches. Production deployments queue separately. Each checks the current main commit after acquiring the lock, so retrying an old run cannot roll the site back.
 
-The production job compares the live page with the checked HTML, then Playwright tests the stable URL in desktop Chromium and Pixel 5 emulation. For a physical check, open the stable link in Android Chrome, navigate to Library, reload and confirm Library stays selected.
+The deployment lock stays held until both browser checks finish. The production job compares the live page with the checked HTML, then Playwright tests the stable URL in desktop Chromium and Pixel 5 emulation. For a physical check, open the stable link in Android Chrome, navigate to Library, reload and confirm Library stays selected.
 
 A failed build, unit test or local browser check prevents deployment. If upload fails, inspect the Pages error and retry **all jobs** for the latest main commit once capacity is available. If live verification fails after upload, the site may already have changed. Check the Pages production branch and domain before retrying. To revert an app change, merge a revert PR through the same checks.

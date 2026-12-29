@@ -93,8 +93,6 @@ jobs:
     concurrency:
       group: pages-production
       queue: max
-    outputs:
-      url: ${{ steps.live.outputs.url }}
     env:
       SITE_URL: https://reactor-lab.pages.dev
     steps:
@@ -126,11 +124,9 @@ jobs:
         if: failure() && steps.deploy.outcome == 'failure'
         run: echo "::error::Pages deployment failed. If the free quota is exhausted, wait for reset and re-run all jobs on the latest main revision."
       - name: Verify the stable URL serves the checked build
-        id: live
         run: |
           for attempt in {1..12}; do
             if curl -fsS --max-time 10 "$SITE_URL/?revision=$GITHUB_SHA" -o live.html && cmp -s dist/index.html live.html; then
-              echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"
               echo "[Open production for $GITHUB_SHA]($SITE_URL)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
@@ -138,12 +134,22 @@ jobs:
           done
           echo "::error::Production did not serve the checked index. Confirm the Pages production branch and domain."
           exit 1
+      # Keep the production lock until both browser profiles finish.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: browser-tests
+      - run: npm ci
+        working-directory: browser-tests
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: browser-tests
+      - run: npm run e2e -- --retries=2
+        working-directory: browser-tests
+        env:
+          PREVIEW_URL: ${{ env.SITE_URL }}
 
-  verify-pages:
-    needs: [preview, production]
-    if: >-
-      !cancelled() &&
-      (needs.preview.result == 'success' || needs.production.result == 'success')
+  verify-preview:
+    needs: preview
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -157,7 +163,7 @@ jobs:
           test -n "$PREVIEW_URL"
           npm run e2e -- --retries=2
         env:
-          PREVIEW_URL: ${{ needs.production.outputs.url || needs.preview.outputs.url }}
+          PREVIEW_URL: ${{ needs.preview.outputs.url }}
 
   android-identity:
     needs: check
