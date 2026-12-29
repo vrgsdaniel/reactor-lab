@@ -44,8 +44,15 @@ public class IdentityTest {
             if (phase.equals("write")) {
                 evaluate(app, "localStorage.setItem('identity-test', '" + id + "')");
             }
-            assertEquals("\"" + id + "\"", evaluate(app, "localStorage.getItem('identity-test')"));
-            if (phase.equals("read")) evaluate(app, "localStorage.removeItem('identity-test')");
+            assertEquals(phase + " " + id, "\"" + id + "\"", evaluate(app, "localStorage.getItem('identity-test')"));
+            if (phase.equals("read")) {
+                evaluate(app, "localStorage.removeItem('identity-test')");
+            } else {
+                // Instrumentation kills the process on exit. Give WebView time to
+                // persist its batched localStorage writes before the cold start.
+                app.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
+                Thread.sleep(8000);
+            }
         }
     }
 }
