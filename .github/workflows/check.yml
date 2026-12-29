@@ -1,5 +1,5 @@
 name: App checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.run_attempt == 1 }}
@@ -21,6 +21,7 @@ jobs:
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: >-
+          github.repository == 'vrgsdaniel/reactor-lab' &&
           github.actor != 'dependabot[bot]' &&
           ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
            (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
@@ -167,7 +168,7 @@ jobs:
 
   android-identity:
     needs: check
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && needs.check.outputs.site != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -183,10 +184,24 @@ jobs:
       - run: npm ci && npm run build && npx cap sync android
       - working-directory: android
         run: |
-          if ! ./gradlew :app:assembleDebug :app:assembleDevDebugAndroidTest :app:assembleProductionDebugAndroidTest 2> >(tee build-errors.log >&2); then
+          if ! ./gradlew -PdevVersionCode="$GITHUB_RUN_NUMBER" :app:assembleDebug :app:assembleDevDebugAndroidTest :app:assembleProductionDebugAndroidTest 2> >(tee build-errors.log >&2); then
             head -n 25 build-errors.log | sed 's/^/::error::/'
             exit 1
           fi
+      - name: Check out the PR base for the upgrade test
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Prepare the previous Dev installation
+        working-directory: baseline
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+          cd android
+          ./gradlew :app:assembleDevDebug :app:assembleDevDebugAndroidTest
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
@@ -195,4 +210,87 @@ jobs:
           arch: x86_64
           target: google_apis
           working-directory: android
-          script: bash test-identity.sh
+          script: bash test-identity.sh ../baseline/android
+
+  build-dev:
+    needs: check
+    if: needs.check.outputs.site != ''
+    runs-on: ubuntu-latest
+    outputs:
+      apk: ${{ steps.unsigned.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.check.outputs.site }}
+          merge-multiple: true
+          path: dist
+      - run: npx cap sync android
+      - working-directory: android
+        run: ./gradlew :app:assembleDevRelease -PdevVersionCode="$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v4
+        id: unsigned
+        with:
+          name: unsigned-internal-${{ github.run_attempt }}
+          path: android/app/build/outputs/apk/dev/release/app-dev-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign-dev:
+    needs: [build-dev, android-identity]
+    if: >-
+      !cancelled() && needs.build-dev.result == 'success' &&
+      (github.event_name != 'pull_request' || needs.android-identity.result == 'success')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # No source checkout, package scripts or Gradle in the signing job.
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.build-dev.outputs.apk }}
+          merge-multiple: true
+      - name: Validate Dev identity and sign the APK
+        env:
+          DEV_KEYSTORE: ${{ secrets.ANDROID_DEV_KEYSTORE }}
+          DEV_PASSWORD: ${{ secrets.ANDROID_DEV_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          input=app-dev-release-unsigned.apk
+          output="Reactor-Lab-Dev-$GITHUB_RUN_NUMBER.apk"
+          "$tools/aapt" dump badging "$input" > badging.txt
+          grep -F "package: name='com.vrgsdaniel.reactorlab.dev' versionCode='$GITHUB_RUN_NUMBER'" badging.txt
+          if [[ -z "$DEV_KEYSTORE" || -z "$DEV_PASSWORD" ]]; then
+            echo "::error::Missing Dev signing secrets. See docs/android-testing.md."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/dev.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$DEV_KEYSTORE" | base64 --decode > "$key"
+          unset DEV_KEYSTORE
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias reactor-dev \
+            --ks-pass env:DEV_PASSWORD --out "$output" "$input"
+          "$tools/apksigner" verify --verbose --print-certs "$output"
+      - uses: actions/upload-artifact@v4
+        id: signed
+        with:
+          name: Reactor-Lab-Dev-${{ github.run_number }}-${{ github.run_attempt }}
+          path: Reactor-Lab-Dev-*.apk
+          if-no-files-found: error
+          retention-days: ${{ github.ref == 'refs/heads/main' && 14 || 7 }}
+      - name: Report Dev download
+        run: echo "[Download Reactor Lab Dev build $GITHUB_RUN_NUMBER](${{ steps.signed.outputs.artifact-url }}) for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: echo "::error::No verified Dev download. Check signing setup and artifact quotas. Retry manually after capacity returns."
