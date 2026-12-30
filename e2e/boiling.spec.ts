@@ -9,6 +9,9 @@ test("predict, explore and repeat Boiling Point", async ({ page }) => {
   await lab.getByText("It stays liquid").click();
   await expect(lab).toContainText("90 °C is above");
   await expect(lab).toContainText("81.3 °C");
+  await expect(
+    lab.getByRole("link", { name: /Phase Change and Latent Heat/ }),
+  ).toBeVisible();
   await lab.getByText("Explore freely").click();
   await lab.getByLabel("Absolute pressure").selectOption("200");
   await expect(lab).toContainText("120.2 °C");

@@ -62,31 +62,32 @@ function Experiment() {
             >
               {pressures.map((value) => (
                 <option key={value} value={value}>
-                  {value} kPa
+                  {t("kPa", { value })}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            {t("temperature")} · {initial} °C
+            {t("temperature")} · {t("celsius", { value: initial })}
             <input
               type="range"
               min="70"
               max="130"
               value={initial}
-              aria-valuetext={initial + " °C"}
+              aria-valuetext={t("celsius", { value: initial })}
               onChange={(event) => setInitial(event.target.valueAsNumber)}
             />
           </label>
         </div>
       ) : (
         <strong>
-          {t("pressure")} · {pressure} kPa{pressure === 101.325 && " (1 atm)"}
+          {t("pressure")} · {t("kPa", { value: pressure })}
+          {pressure === 101.325 && t("atmosphere", { value: 1 })}
         </strong>
       )}
       <figure aria-label={t("plot")}>
         <div>
-          {t("initial")} · {initial} °C
+          {t("initial")} · {t("celsius", { value: initial })}
         </div>
         <div className="track">
           <div
@@ -94,7 +95,7 @@ function Experiment() {
           />
         </div>
         <div>
-          {t("boiling")} · {boilingC.toFixed(1)} °C
+          {t("boiling")} · {t("saturation", { value: boilingC })}
         </div>
         <div className="track">
           <div
@@ -106,14 +107,16 @@ function Experiment() {
         </div>
         <figcaption className="flex justify-between text-sm">
           {[0, 50, 100].map((position) => (
-            <b key={position}>{percent.invert(position)} °C</b>
+            <b key={position}>
+              {t("celsius", { value: percent.invert(position) })}
+            </b>
           ))}
         </figcaption>
       </figure>
       <strong aria-live="polite">{t(relation, { initial, pressure })}</strong>
       {prediction === undefined ? (
         <>
-          <p>{t("question")}</p>
+          <p>{t("question", { initial, low: 50 })}</p>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => tryDrop(true)}>{t("boil")}</button>
             <button onClick={() => tryDrop(false)}>{t("liquid")}</button>
@@ -124,38 +127,56 @@ function Experiment() {
           {!exploring && (
             <p>
               {prediction ? t("predictedBoil") : t("predictedLiquid")}{" "}
-              {t("result")}
+              {t("result", {
+                initial,
+                low: pressure,
+                atmospheric: 101.325,
+                threshold: 100,
+              })}
             </p>
           )}
-          <p>{t("explanation")}</p>
+          <p>
+            {t("explanation")}{" "}
+            <a
+              className="underline text-sm"
+              href="https://pressbooks.bccampus.ca/introductorygeneralphysics2phys1207/chapter/14-3-phase-change-and-latent-heat/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("energy")}
+            </a>
+          </p>
           {!exploring ? (
             <button onClick={() => explore(true)}>{t("explore")}</button>
           ) : (
             <>
               <small>{t("check")}</small>
-              <p>{t("transfer")}</p>
+              <p>{t("transfer", { sample: 105, high: 200 })}</p>
               <div className="flex gap-2">
                 <button onClick={() => answerCheck(true)}>{t("yes")}</button>
                 <button onClick={() => answerCheck(false)}>{t("no")}</button>
               </div>
               <p aria-live="polite">
-                {answer !== undefined && t(answer ? "correct" : "retry")}
+                {answer !== undefined &&
+                  t(answer ? "correct" : "retry", {
+                    sample: 105,
+                    high: 200,
+                    limit: 120.2,
+                  })}
               </p>
             </>
           )}
         </>
       )}
       <p className="text-sm">
-        {t("source")}{" "}
         <a
           className="underline"
           href="https://iapws.org/public/documents/UWTF-/IF97-Rev.pdf#page=33"
           target="_blank"
           rel="noreferrer"
         >
-          IAPWS-IF97, region 4
+          {t("source", { precision: 0.1 })}
         </a>
-        .
       </p>
     </section>
   );
