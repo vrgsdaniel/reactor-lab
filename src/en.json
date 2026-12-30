@@ -105,6 +105,7 @@
           "detail": "How do control rods affect a fission chain reaction?"
         },
         {
+          "activity": "boiling-point",
           "name": "Boiling Point",
           "detail": "How does pressure change the temperature at which water boils?"
         },

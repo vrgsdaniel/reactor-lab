@@ -1,0 +1,52 @@
+.water summary {
+  cursor: pointer;
+  color: var(--mint);
+  padding: 12px 0;
+  font-weight: 700;
+}
+.water section {
+  display: grid;
+  gap: 14px;
+  background: #10263b;
+  border-radius: 16px;
+  padding: 16px;
+  max-width: 32rem;
+}
+.water p {
+  margin: 0;
+}
+.water button,
+.water select {
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 14px;
+  background: #081321;
+  border: 1px solid #577893;
+  border-radius: 12px;
+}
+.water button:hover {
+  border-color: var(--mint);
+}
+.water select,
+.water input {
+  display: block;
+  width: 100%;
+  accent-color: var(--mint);
+  min-height: 44px;
+}
+.water .track {
+  background: #081321;
+  border-radius: 6px;
+  margin: 6px 0 10px;
+}
+.water .track div {
+  height: 12px;
+  border-radius: inherit;
+}
+.water input {
+  margin-top: 8px;
+}
+.water :is(button, select, input, figure) {
+  scroll-margin-bottom: 90px;
+}

@@ -1,3 +1,4 @@
+import { BoilingPoint } from "./BoilingPoint";
 import { useState, useRef } from "react";
 import { AtomLesson } from "./atom/AtomLesson";
 import { ControlRods } from "./ControlRods";
@@ -85,6 +86,9 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
                 {page === "lab" && "id" in item && item.id === "controlRods" && (
                   <ControlRods />
+                )}
+                {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
+                  <BoilingPoint />
                 )}
                 {page === "learn" && index === atomIndex && (
                   <button
