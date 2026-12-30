@@ -1,0 +1,75 @@
+.atom {
+  max-width: 42rem;
+  margin: auto;
+  padding-bottom: 4rem;
+}
+.atom h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+.atom p {
+  margin: 1rem 0;
+}
+.atom button,
+button.lesson-start {
+  height: auto;
+  min-height: 46px;
+  padding: 12px;
+  border-radius: 12px;
+  scroll-margin-block: 6rem;
+}
+.atom button {
+  width: 100%;
+  margin-top: 12px;
+}
+.atom button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.atom button[aria-pressed="true"] {
+  border-color: var(--mint);
+  border-width: 3px;
+}
+button.cta:hover {
+  color: #082129;
+}
+.atom summary,
+.atom a {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.atom a {
+  display: block;
+  text-decoration: underline;
+}
+.atom [role="status"],
+.atom a,
+.neutral {
+  color: var(--mint);
+}
+.nucleus {
+  background: #11263b;
+  border: 1px solid #314258;
+  border-radius: 18px;
+  padding: 16px 4px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.nucleus h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.positive,
+.neutral {
+  font: clamp(14px, 4.6vw, 24px) monospace;
+  margin-top: 14px;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+.positive {
+  color: #ff977e;
+}
+.atom [role="status"],
+.atom summary,
+.atom a {
+  scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom));
+}

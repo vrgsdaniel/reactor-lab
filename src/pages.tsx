@@ -1,3 +1,5 @@
+import { useState, useRef } from "react";
+import { AtomLesson } from "./atom/AtomLesson";
 import {
   House,
   BookOpen,
@@ -52,21 +54,43 @@ export function HomePage() {
   );
 }
 export function SectionPage({ page }: { page: keyof typeof en.sections }) {
+  const [started, setStarted] = useState(false);
+  const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
   return (
     <section className="inside">
-      <small>{t("series")}</small>
-      <h1>{t(page)}</h1>
-      <p>{t("sections." + page + ".summary")}</p>
-      {en.sections[page].items.map((item, index) => (
-        <article key={item.name}>
-          <span>0{index + 1}</span>
-          <div>
-            <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
-            <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-          </div>
-        </article>
-      ))}
+      {page === "learn" && started ? (
+        <AtomLesson
+          onExit={() => {
+            setStarted(false);
+            requestAnimationFrame(() => start.current?.focus());
+          }}
+        />
+      ) : (
+        <>
+          <small>{t("series")}</small>
+          <h1>{t(page)}</h1>
+          <p>{t("sections." + page + ".summary")}</p>
+          {en.sections[page].items.map((item, index) => (
+            <article key={item.name}>
+              <span>0{index + 1}</span>
+              <div>
+                <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
+                <p>{t("sections." + page + ".items." + index + ".detail")}</p>
+                {page === "learn" && index === 0 && (
+                  <button
+                    className="cta lesson-start"
+                    ref={start}
+                    onClick={() => setStarted(true)}
+                  >
+                    {t("atom:start")}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </>
+      )}
     </section>
   );
 }
