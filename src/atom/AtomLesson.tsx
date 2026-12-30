@@ -4,13 +4,8 @@ import { carbon } from "./model";
 import lesson from "./en.json";
 import "./lesson.css";
 
-const stages = [
-  "discovery",
-  "prediction",
-  "experiment",
-  "explanation",
-  "challenge",
-] as const;
+import { stages, type Progress } from "./progress";
+
 function Reading({ name }: { name: string }) {
   const { t } = useTranslation("atom");
   const paragraphs = t("reading." + name, { returnObjects: true }) as string[];
@@ -37,16 +32,21 @@ function Carbon({ neutrons }: { neutrons: 6 | 7 }) {
 
 export function AtomLesson({
   name,
+  progress,
+  save,
   onExit,
 }: {
   name: string;
+  progress: Progress;
+  save: (progress: Progress) => Promise<void>;
   onExit: () => void;
 }) {
   const { t } = useTranslation("atom");
-  const [stage, setStage] = useState<(typeof stages)[number]>("discovery");
-  const [guess, setGuess] = useState(0);
-  const [added, setAdded] = useState<boolean | null>(null);
-  const [answer, setAnswer] = useState<number>();
+  const { stage = "discovery", added = null } = progress;
+  const guess = lesson.predictions.findIndex((p) => p.id === progress.guess);
+  const answer = lesson.answers.findIndex((a) => a.id === progress.answer);
+  const passed = lesson.answers[answer]?.correct;
+  const [finishing, setFinishing] = useState(false);
   const comparison = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function revealComparison() {
@@ -97,17 +97,19 @@ export function AtomLesson({
         </>
       )}
       {stage === "discovery" && (
-        <button className="cta" onClick={() => setStage("prediction")}>
+        <button
+          className="cta"
+          onClick={() => save({ ...progress, stage: "prediction" })}
+        >
           {t("predict")}
         </button>
       )}
       {stage === "prediction" &&
-        lesson.predictions.map(({ choice }, index) => (
+        lesson.predictions.map(({ id }, index) => (
           <button
-            key={choice}
+            key={id}
             onClick={() => {
-              setGuess(index);
-              setStage("experiment");
+              save({ ...progress, stage: "experiment", guess: id });
             }}
           >
             {t("predictions." + index + ".choice")}
@@ -119,14 +121,14 @@ export function AtomLesson({
             <button
               ref={!added ? neutronControl : null}
               disabled={!!added}
-              onClick={() => setAdded(true)}
+              onClick={() => save({ ...progress, added: true })}
             >
               {t("add")}
             </button>
             <button
               ref={added ? neutronControl : null}
               disabled={!added}
-              onClick={() => setAdded(false)}
+              onClick={() => save({ ...progress, added: false })}
             >
               {t("remove")}
             </button>
@@ -140,7 +142,7 @@ export function AtomLesson({
           <button
             className="cta"
             disabled={added === null}
-            onClick={() => setStage("explanation")}
+            onClick={() => save({ ...progress, stage: "explanation" })}
           >
             {t("explain")}
           </button>
@@ -156,7 +158,10 @@ export function AtomLesson({
               <Reading name="solution" />
             </details>
           </details>
-          <button className="cta" onClick={() => setStage("challenge")}>
+          <button
+            className="cta"
+            onClick={() => save({ ...progress, stage: "challenge" })}
+          >
             {t("try")}
           </button>
         </>
@@ -166,30 +171,30 @@ export function AtomLesson({
           <div className="isotope-choices">
             {lesson.answers.map((option, index) => (
               <button
-                key={option.choice}
+                key={option.id}
+                disabled={finishing}
                 aria-pressed={answer === index}
-                onClick={() => setAnswer(index)}
+                onClick={() => save({ ...progress, answer: option.id })}
               >
                 {t("answers." + index + ".choice")}
               </button>
             ))}
           </div>
           <p ref={feedback} role="status">
-            {answer !== undefined && t("answers." + answer + ".feedback")}
+            {answer >= 0 && t("answers." + answer + ".feedback")}
           </p>
         </>
       )}
       <button
-        className={
-          answer !== undefined && lesson.answers[answer].correct ? "cta" : ""
-        }
-        onClick={onExit}
+        className={passed ? "cta" : ""}
+        disabled={finishing}
+        onClick={() => {
+          if (!passed) return onExit();
+          setFinishing(true);
+          void save({ completed: true });
+        }}
       >
-        {t(
-          answer !== undefined && lesson.answers[answer].correct
-            ? "finish"
-            : "exit",
-        )}
+        {t(passed ? "finish" : "exit")}
       </button>
       <details>
         <summary>{t("sources")}</summary>

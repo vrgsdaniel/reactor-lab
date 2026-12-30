@@ -13,6 +13,8 @@ import water from "./water.json";
 import { ProfileSettings } from "./settings";
 import { loadPreferences } from "./storage/preferences";
 import { feedback } from "./feedback";
+import { useLessonProgress } from "./storage/progress";
+import { lessonHash } from "./atom/progress";
 import { currentPage, pages } from "./navigation";
 import { completeOnboarding, hasCompletedOnboarding } from "./storage/onboarding";
 import { Onboarding } from "./Onboarding";
@@ -33,14 +35,18 @@ function App() {
     buildInfo?.then(setInfo).catch(console.error);
   }, []);
   const { t } = useTranslation();
-  const [route, setRoute] = useState<(typeof pages)[number] | "intro" | "firstExperiment">(
-    () => !location.hash && !hasCompletedOnboarding() ? "intro" : currentPage(location.hash),
+  const { progress, save, unavailable } = useLessonProgress();
+  const [route, setRoute] = useState(() =>
+    !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
-  const page = route === "firstExperiment" ? "lab" : route;
+  const page = route === "intro" ? "intro"
+    : route === "firstExperiment" ? "lab"
+    : route === lessonHash ? "learn"
+    : currentPage(route);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     function navigate() {
-      setRoute(currentPage(location.hash));
+      setRoute(location.hash);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
@@ -110,7 +116,19 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? <HomePage /> : <SectionPage key={page} page={page} firstExperiment={route === "firstExperiment"} />}
+        {unavailable && <p role="alert">{t("atom:unsaved")}</p>}
+        {page === "home" ? (
+          progress && <HomePage progress={progress} />
+        ) : (
+          <SectionPage
+            key={page}
+            page={page}
+            progress={progress}
+            save={save}
+            inLesson={route === lessonHash}
+            firstExperiment={route === "firstExperiment"}
+          />
+        )}
       </main>
     </>
   );

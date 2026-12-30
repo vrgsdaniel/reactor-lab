@@ -111,3 +111,16 @@ button.cta:hover {
     line-height: 1.4;
   }
 }
+
+.lesson-progress {
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: var(--mint);
+}
+.lesson-progress::-webkit-progress-bar {
+  background: #314258;
+}
+.lesson-progress::-webkit-progress-value {
+  background: var(--mint);
+}

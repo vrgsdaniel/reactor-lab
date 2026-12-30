@@ -1,5 +1,6 @@
 import { BoilingPoint } from "./BoilingPoint";
-import { useState, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { lessonHash, lessonId, stages, type Progress } from "./atom/progress";
 import { AtomLesson } from "./atom/AtomLesson";
 import { ControlRods } from "./ControlRods";
 import {
@@ -19,7 +20,29 @@ export const icons = {
   lab: FlaskConical,
   library: LibraryBig,
 };
-export function HomePage() {
+function LessonStatus({ progress }: { progress: Progress }) {
+  const { t } = useTranslation("atom");
+  const { stage, completed } = progress;
+  const step = stage ? stages.indexOf(stage) + 1 : 0;
+  return (
+    <div className="mt-4">
+      {completed && <strong>{t("complete")}</strong>}
+      {stage ? (
+        <div>{t("step", { step, total: stages.length, name: t(stage) })}</div>
+      ) : (
+        !completed && t("new")
+      )}
+      <progress
+        className="lesson-progress block my-2 w-full max-w-xs"
+        aria-label={t(atomName)}
+        value={completed ? stages.length : Math.max(0, step - 1)}
+        max={stages.length}
+      />
+    </div>
+  );
+}
+
+export function HomePage({ progress }: { progress: Progress }) {
   const { t } = useTranslation();
   return (
     <>
@@ -30,11 +53,34 @@ export function HomePage() {
           <br />
           <span>{t("highlight")}</span>
         </h1>
-        <p>{t("intro")}</p>
-        <a href="#learn" className="cta">
-          {t("start")} <ArrowRight size={19} />
-        </a>
+        {!progress.stage && !progress.completed && <p>{t("intro")}</p>}
+        <h3>{t(atomName)}</h3>
+        <LessonStatus progress={progress} />
+        {progress.stage ? (
+          <a href={lessonHash} className="cta">
+            {t("atom:resume")} <ArrowRight size={19} />
+          </a>
+        ) : (
+          <a href="#learn" className="cta">
+            {t("start")} <ArrowRight size={19} />
+          </a>
+        )}
       </section>
+      <div className="mt-5">
+        <strong>
+          {t("atom:next", {
+            name: progress.completed
+              ? t("controlRods.start")
+              : t("atom:challenge"),
+          })}
+        </strong>
+        {progress.completed && (
+          <a className="underline ml-2" href="#lab">
+            {t("lab")}
+          </a>
+        )}
+        <p>{t("atom:reactors")}</p>
+      </div>
       <h2>{t("explore")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map((key) => {
@@ -56,21 +102,46 @@ export function HomePage() {
   );
 }
 const atomIndex = en.sections.learn.items.findIndex(
-  (item) => item.id === "inside-the-atom",
+  (item) => item.id === lessonId,
 );
 
-export function SectionPage({ page, firstExperiment }: { page: keyof typeof en.sections; firstExperiment: boolean }) {
-  const [started, setStarted] = useState(false);
+const atomName = "translation:sections.learn.items." + atomIndex + ".name";
+
+export function SectionPage({
+  page,
+  progress,
+  save,
+  inLesson,
+  firstExperiment,
+}: {
+  page: keyof typeof en.sections;
+  progress: Progress | undefined;
+  save: (next: Progress) => Promise<void>;
+  inLesson: boolean;
+  firstExperiment: boolean;
+}) {
+  const started = inLesson && !!progress?.stage;
+  const wasOpen = useRef(started);
+  useEffect(() => {
+    if (wasOpen.current && !started) {
+      // Only leave the lesson if its checkpoint cleared while still on this route.
+      if (location.hash === lessonHash) location.hash = "learn";
+      start.current?.focus();
+    }
+    wasOpen.current = started;
+  }, [started]);
   const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
+  if (page === "learn" && !progress) return null;
   return (
     <section className="inside">
       {page === "learn" && started ? (
         <AtomLesson
-          name={t("sections.learn.items." + atomIndex + ".name")}
+          name={t(atomName)}
+          progress={progress}
+          save={save}
           onExit={() => {
-            setStarted(false);
-            requestAnimationFrame(() => start.current?.focus());
+            location.hash = "learn";
           }}
         />
       ) : (
@@ -90,14 +161,30 @@ export function SectionPage({ page, firstExperiment }: { page: keyof typeof en.s
                 {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
                   <BoilingPoint />
                 )}
-                {page === "learn" && index === atomIndex && (
-                  <button
-                    className="cta lesson-start"
-                    ref={start}
-                    onClick={() => setStarted(true)}
-                  >
-                    {t("atom:start")}
-                  </button>
+                {page === "learn" && progress && index === atomIndex && (
+                  <>
+                    <LessonStatus progress={progress} />
+                    <button
+                      className="cta lesson-start"
+                      ref={start}
+                      onClick={() => {
+                        if (!progress.stage)
+                          save({
+                            completed: progress.completed,
+                            stage: "discovery",
+                          });
+                        location.hash = lessonHash;
+                      }}
+                    >
+                      {t(
+                        progress.stage
+                          ? "atom:resume"
+                          : progress.completed
+                            ? "atom:review"
+                            : "atom:start",
+                      )}
+                    </button>
+                  </>
                 )}
               </div>
             </article>

@@ -14,6 +14,11 @@ export function Onboarding({ onStart }: { onStart: () => void }) {
         <button className="cta" onClick={onStart}>
           {t("controlRods.start")} <ArrowRight size={19} aria-hidden />
         </button>
+        <a className="inline-block mt-3 text-sm underline"
+          href="https://www.nrc.gov/education-regulatory-research/glossary/chain-reaction"
+          target="_blank" rel="noreferrer">
+          {t("onboarding.source")}
+        </a>
       </div>
     </main>
   );

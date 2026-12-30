@@ -1,5 +1,13 @@
 {
   "start": "Start lesson · 5–10 min",
+  "resume": "Resume lesson",
+  "review": "Review lesson",
+  "complete": "Lesson complete",
+  "step": "Step {{step}} of {{total}} · {{name}}",
+  "new": "Not started",
+  "next": "Next challenge · {{name}}",
+  "reactors": "Available reactors · None yet",
+  "unsaved": "Progress can’t be saved on this device. You can continue in this session.",
   "exit": "Back to Learn",
   "finish": "Finish lesson",
   "discovery": "Inside carbon-12",
@@ -21,17 +29,17 @@
   "result": "Carbon-13 still has six protons. The extra neutron raises the mass number by one. [1, 2]",
   "reset": "Both nuclei are carbon-12 again.",
   "predictions": [
-    { "choice": "A different element", "correct": false },
-    { "choice": "Carbon with a larger mass number", "correct": true },
-    { "choice": "Carbon with the same mass number", "correct": false }
+    { "id": "element", "choice": "A different element", "correct": false },
+    { "id": "heavier", "choice": "Carbon with a larger mass number", "correct": true },
+    { "id": "unchanged", "choice": "Carbon with the same mass number", "correct": false }
   ],
   "match": "Your prediction matches the observation.",
   "mismatch": "Compare your prediction with the counts.",
   "diagram": "Nuclear particle counts · [1, 2]",
   "answers": [
-    { "choice": "7 protons, 9 neutrons", "correct": false, "feedback": "Seven protons identify nitrogen. Both nuclei total 16 particles, but their proton counts differ. Try again. [1, 2]" },
-    { "choice": "8 protons, 10 neutrons", "correct": true, "feedback": "Exactly. Oxygen-18 has the same eight protons as oxygen-16 and two extra neutrons. You found a different isotope. [1, 2]" },
-    { "choice": "8 protons, 8 neutrons", "correct": false, "feedback": "That matches both original counts, so you have oxygen-16 again. Look for a different neutron count. [1, 2]" }
+    { "id": "n7-9", "choice": "7 protons, 9 neutrons", "correct": false, "feedback": "Seven protons identify nitrogen. Both nuclei total 16 particles, but their proton counts differ. Try again. [1, 2]" },
+    { "id": "o8-10", "choice": "8 protons, 10 neutrons", "correct": true, "feedback": "Exactly. Oxygen-18 has the same eight protons as oxygen-16 and two extra neutrons. You found a different isotope. [1, 2]" },
+    { "id": "o8-8", "choice": "8 protons, 8 neutrons", "correct": false, "feedback": "That matches both original counts, so you have oxygen-16 again. Look for a different neutron count. [1, 2]" }
   ],
   "sources": "Sources",
   "references": [
