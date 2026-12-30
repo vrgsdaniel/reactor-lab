@@ -30,6 +30,8 @@ public class IdentityTest {
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
             long deadline = SystemClock.elapsedRealtime() + 30000;
             while (!"true".equals(evaluate(app, "!!document.querySelector('dialog[aria-labelledby=about] code')"))) {
+                // Fresh installs and upgrades from before onboarding start at the introduction.
+                evaluate(app, "document.querySelector('.introduction button')?.click()");
                 assertTrue("Android build details did not load", SystemClock.elapsedRealtime() < deadline);
                 Thread.sleep(250);
             }

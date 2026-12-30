@@ -1,0 +1,50 @@
+.introduction {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.station {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./station.svg") 74% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent 10%, #0002 38%, black 70%);
+}
+.opening {
+  width: min(40%, 31rem);
+  margin: 0 7%;
+  padding: calc(20px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));
+}
+.opening .cta {
+  height: auto;
+  border: none;
+  color: #082129;
+}
+@media (orientation: portrait) {
+  .introduction {
+    align-items: end;
+    padding-top: 40svh;
+  }
+  .station {
+    height: 55svh;
+    mask-image: linear-gradient(black 50%, transparent);
+  }
+  .opening {
+    width: 86%;
+    align-self: center;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .station { mask-image: linear-gradient(90deg, transparent 20%, #0002 57%, black 80%); }
+  .opening { width: 50%; }
+  .opening h1 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .station { animation: approach 3s ease-out; }
+}
+@keyframes approach {
+  from { transform: scale(1.09); opacity: 0; }
+}

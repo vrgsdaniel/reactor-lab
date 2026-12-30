@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("predict and compare from raised rods", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#home");
   await page.getByRole("navigation").getByText("Lab").click();
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -36,7 +36,7 @@ for (const [width, height] of [
 ]) {
   test(`feedback, free comparison and reset at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("/#home");
     await page.getByRole("navigation").getByText("Lab").click();
     const click = async (name: string) => {
       const control = page.getByRole("button", { name, exact: true });

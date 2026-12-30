@@ -59,7 +59,7 @@ const atomIndex = en.sections.learn.items.findIndex(
   (item) => item.id === "inside-the-atom",
 );
 
-export function SectionPage({ page }: { page: keyof typeof en.sections }) {
+export function SectionPage({ page, firstExperiment }: { page: keyof typeof en.sections; firstExperiment: boolean }) {
   const [started, setStarted] = useState(false);
   const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
@@ -85,7 +85,7 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
                 <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
                 {page === "lab" && "id" in item && item.id === "controlRods" && (
-                  <ControlRods />
+                  <ControlRods startOpen={firstExperiment} />
                 )}
                 {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
                   <BoilingPoint />
