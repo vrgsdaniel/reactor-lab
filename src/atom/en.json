@@ -2,7 +2,7 @@
   "start": "Start lesson · 5–10 min",
   "exit": "Back to Learn",
   "finish": "Finish lesson",
-  "discovery": "Two kinds of carbon",
+  "discovery": "Inside carbon-12",
   "prediction": "What will change?",
   "experiment": "Compare the nuclei",
   "explanation": "What makes an isotope?",
@@ -18,17 +18,24 @@
   "add": "Add a neutron",
   "remove": "Remove a neutron",
   "guess": "Your prediction was “{{choice}}”.",
-  "result": "Carbon-13 still has six protons. The extra neutron raises the mass number by one.",
+  "result": "Carbon-13 still has six protons. The extra neutron raises the mass number by one. [1, 2]",
   "reset": "Both nuclei are carbon-12 again.",
-  "predictions": ["A different element", "Carbon with a larger mass number", "Carbon with the same mass number"],
+  "predictions": [
+    { "choice": "A different element", "correct": false },
+    { "choice": "Carbon with a larger mass number", "correct": true },
+    { "choice": "Carbon with the same mass number", "correct": false }
+  ],
+  "match": "Your prediction matches the observation.",
+  "mismatch": "Compare your prediction with the counts.",
+  "diagram": "Nuclear particle counts · [1, 2]",
   "answers": [
-    { "choice": "7 protons, 9 neutrons", "correct": false, "feedback": "Seven protons identify nitrogen. Both nuclei total 16 particles, but their proton counts differ. Try again." },
-    { "choice": "8 protons, 10 neutrons", "correct": true, "feedback": "Exactly. Oxygen-18 has the same eight protons as oxygen-16 and two extra neutrons. You found a different isotope." },
-    { "choice": "8 protons, 8 neutrons", "correct": false, "feedback": "That matches both original counts, so you have oxygen-16 again. Look for a different neutron count." }
+    { "choice": "7 protons, 9 neutrons", "correct": false, "feedback": "Seven protons identify nitrogen. Both nuclei total 16 particles, but their proton counts differ. Try again. [1, 2]" },
+    { "choice": "8 protons, 10 neutrons", "correct": true, "feedback": "Exactly. Oxygen-18 has the same eight protons as oxygen-16 and two extra neutrons. You found a different isotope. [1, 2]" },
+    { "choice": "8 protons, 8 neutrons", "correct": false, "feedback": "That matches both original counts, so you have oxygen-16 again. Look for a different neutron count. [1, 2]" }
   ],
   "sources": "Sources",
   "references": [
-    { "label": "OpenStax Chemistry 2e, §2.3 · Atomic Structure and Symbolism", "url": "https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" },
-    { "label": "CIAAW · Isotopic Abundances of the Elements", "url": "https://www.ciaaw.org/isotopic-abundances.htm" }
+    { "label": "[1] OpenStax Chemistry 2e, §2.3 · Atomic Structure and Symbolism", "url": "https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" },
+    { "label": "[2] CIAAW · Isotopic Abundances of the Elements", "url": "https://www.ciaaw.org/isotopic-abundances.htm" }
   ]
 }

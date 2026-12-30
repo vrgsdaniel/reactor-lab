@@ -53,6 +53,10 @@ export function HomePage() {
     </>
   );
 }
+const atomIndex = en.sections.learn.items.findIndex(
+  (item) => item.id === "inside-the-atom",
+);
+
 export function SectionPage({ page }: { page: keyof typeof en.sections }) {
   const [started, setStarted] = useState(false);
   const start = useRef<HTMLButtonElement>(null);
@@ -61,6 +65,7 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
     <section className="inside">
       {page === "learn" && started ? (
         <AtomLesson
+          name={t("sections.learn.items." + atomIndex + ".name")}
           onExit={() => {
             setStarted(false);
             requestAnimationFrame(() => start.current?.focus());
@@ -77,7 +82,7 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
               <div>
                 <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-                {page === "learn" && index === 0 && (
+                {page === "learn" && index === atomIndex && (
                   <button
                     className="cta lesson-start"
                     ref={start}

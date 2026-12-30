@@ -73,3 +73,29 @@ button.cta:hover {
 .atom a {
   scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
+.comparison {
+  scroll-margin-top: 6px;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .atom .comparison ~ p {
+    margin: 7px 0;
+    line-height: 1.35;
+  }
+  .comparison .nucleus {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 6px;
+  }
+  .comparison h3 {
+    grid-column: span 2;
+  }
+  .comparison .positive,
+  .comparison .neutral {
+    font-size: 16px;
+    margin: 4px 0;
+  }
+  .atom button {
+    scroll-margin-top: 8px;
+  }
+}

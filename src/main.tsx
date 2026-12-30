@@ -1,3 +1,4 @@
+import { reading } from "./atom/reading";
 import atom from "./atom/en.json";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,7 +14,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, atom } } });
+  .init({ lng: "en", resources: { en: { translation: en, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()

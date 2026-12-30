@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import content from "./en.md?raw";
+import { carbon } from "./model";
 import lesson from "./en.json";
 import "./lesson.css";
 
@@ -11,52 +11,51 @@ const stages = [
   "explanation",
   "challenge",
 ] as const;
-const sections = Object.fromEntries(
-  content
-    .trim()
-    .split(/^## /m)
-    .filter(Boolean)
-    .map((block) => {
-      const [key, ...lines] = block.trim().split("\n");
-      return [
-        key,
-        lines
-          .join("\n")
-          .trim()
-          .split(/\n\s*\n/),
-      ];
-    }),
-);
-
 function Reading({ name }: { name: string }) {
-  return sections[name].map((paragraph: string) => (
-    <p key={paragraph}>{paragraph}</p>
-  ));
+  const { t } = useTranslation("atom");
+  const paragraphs = t("reading." + name, { returnObjects: true }) as string[];
+  return paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>);
 }
 
-function Carbon({ neutrons }: { neutrons: number }) {
+function Carbon({ neutrons }: { neutrons: 6 | 7 }) {
   const { t } = useTranslation("atom");
+  const { protons, mass } = carbon(neutrons);
   return (
-    <div className="nucleus">
-      <h3>{t("carbon", { mass: 6 + neutrons })}</h3>
+    <figure className="nucleus">
+      <h3>{t("carbon", { mass })}</h3>
       <div aria-hidden="true" className="positive">
-        {"⊕".repeat(6)}
+        {"⊕".repeat(protons)}
       </div>
-      {t("protons", { count: 6 })}
+      {t("protons", { count: protons })}
       <div aria-hidden="true" className="neutral">
         {"●".repeat(neutrons)}
       </div>
-      {t("neutrons", { count: neutrons })}
-    </div>
+      <div>{t("neutrons", { count: neutrons })}</div>
+    </figure>
   );
 }
 
-export function AtomLesson({ onExit }: { onExit: () => void }) {
+export function AtomLesson({
+  name,
+  onExit,
+}: {
+  name: string;
+  onExit: () => void;
+}) {
   const { t } = useTranslation("atom");
   const [stage, setStage] = useState<(typeof stages)[number]>("discovery");
-  const [guess, setGuess] = useState("");
+  const [guess, setGuess] = useState(0);
   const [added, setAdded] = useState<boolean | null>(null);
-  const [answer, setAnswer] = useState<(typeof lesson.answers)[number]>();
+  const [answer, setAnswer] = useState<number>();
+  const comparison = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function revealComparison() {
+      if (document.activeElement === neutronControl.current)
+        comparison.current?.scrollIntoView({ block: "start" });
+    }
+    window.addEventListener("resize", revealComparison);
+    return () => window.removeEventListener("resize", revealComparison);
+  }, []);
   const title = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
   const neutronControl = useRef<HTMLButtonElement>(null);
@@ -64,7 +63,9 @@ export function AtomLesson({ onExit }: { onExit: () => void }) {
     if (added !== null) neutronControl.current?.focus({ preventScroll: true });
   }, [added]);
   useEffect(() => {
-    if (feedback.current?.textContent)
+    if (neutronControl.current && window.innerHeight <= 420)
+      comparison.current?.scrollIntoView({ block: "start" });
+    else if (feedback.current?.textContent)
       feedback.current.scrollIntoView({ block: "nearest" });
   }, [added, answer]);
   useEffect(() => {
@@ -75,18 +76,25 @@ export function AtomLesson({ onExit }: { onExit: () => void }) {
   return (
     <div className="atom">
       <small>
-        {t("translation:sections.learn.items.0.name")} ·{" "}
-        {stages.indexOf(stage) + 1} / {stages.length}
+        {name} · {stages.indexOf(stage) + 1} / {stages.length}
       </small>
       <h1 ref={title} tabIndex={-1}>
         {t(stage)}
       </h1>
       <Reading name={stage} />
       {(stage === "discovery" || stage === "experiment") && (
-        <div className="grid grid-cols-2 gap-2">
-          <Carbon neutrons={6} />
-          <Carbon neutrons={stage === "discovery" || added ? 7 : 6} />
-        </div>
+        <>
+          <small>{t("diagram")}</small>
+          <div
+            ref={comparison}
+            className={
+              stage === "experiment" ? "comparison grid grid-cols-2 gap-2" : ""
+            }
+          >
+            <Carbon neutrons={6} />
+            {stage === "experiment" && <Carbon neutrons={added ? 7 : 6} />}
+          </div>
+        </>
       )}
       {stage === "discovery" && (
         <button className="cta" onClick={() => setStage("prediction")}>
@@ -94,15 +102,15 @@ export function AtomLesson({ onExit }: { onExit: () => void }) {
         </button>
       )}
       {stage === "prediction" &&
-        lesson.predictions.map((choice) => (
+        lesson.predictions.map(({ choice }, index) => (
           <button
             key={choice}
             onClick={() => {
-              setGuess(choice);
+              setGuess(index);
               setStage("experiment");
             }}
           >
-            {choice}
+            {t("predictions." + index + ".choice")}
           </button>
         ))}
       {stage === "experiment" && (
@@ -123,8 +131,10 @@ export function AtomLesson({ onExit }: { onExit: () => void }) {
               {t("remove")}
             </button>
           </div>
-          <p>{t("guess", { choice: guess })}</p>
+          <p>{t("guess", { choice: t("predictions." + guess + ".choice") })}</p>
           <p ref={feedback} role="status">
+            {added &&
+              t(lesson.predictions[guess].correct ? "match" : "mismatch")}{" "}
             {added !== null && t(added ? "result" : "reset")}
           </p>
           <button
@@ -153,28 +163,37 @@ export function AtomLesson({ onExit }: { onExit: () => void }) {
       )}
       {stage === "challenge" && (
         <>
-          {lesson.answers.map((option) => (
+          {lesson.answers.map((option, index) => (
             <button
               key={option.choice}
-              aria-pressed={answer === option}
-              onClick={() => setAnswer(option)}
+              aria-pressed={answer === index}
+              onClick={() => setAnswer(index)}
             >
-              {option.choice}
+              {t("answers." + index + ".choice")}
             </button>
           ))}
           <p ref={feedback} role="status">
-            {answer?.feedback}
+            {answer !== undefined && t("answers." + answer + ".feedback")}
           </p>
         </>
       )}
-      <button className={answer?.correct ? "cta" : ""} onClick={onExit}>
-        {t(answer?.correct ? "finish" : "exit")}
+      <button
+        className={
+          answer !== undefined && lesson.answers[answer].correct ? "cta" : ""
+        }
+        onClick={onExit}
+      >
+        {t(
+          answer !== undefined && lesson.answers[answer].correct
+            ? "finish"
+            : "exit",
+        )}
       </button>
       <details>
         <summary>{t("sources")}</summary>
-        {lesson.references.map(({ url, label }) => (
+        {lesson.references.map(({ url }, index) => (
           <a key={url} href={url} target="_blank" rel="noreferrer">
-            {label}
+            {t("references." + index + ".label")}
           </a>
         ))}
       </details>
