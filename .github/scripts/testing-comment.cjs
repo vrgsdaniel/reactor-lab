@@ -13,18 +13,18 @@ module.exports = async function update({ github, context, env = process.env }) {
   // because GitHub may schedule a late pending update after a result.
   const rank = [context.runNumber, Number(env.GITHUB_RUN_ATTEMPT), Number(env.PHASE)];
   const source = [context.runId, pr.head.sha, context.sha].join(":");
+  let prior = new URLSearchParams();
   let url = env.WEB === "success" ? env.URL : "";
   let apk = env.ANDROID === "success" ? env.APK : "";
   if (previous) {
-    const [order, priorSource, priorUrl, priorApk] = previous.body.slice(marker.length).split(" ");
+    const [order, priorSource, saved] = previous.body.slice(marker.length).split(" ");
     const old = order.split(".").map(Number);
     const difference = rank.map((value, i) => value - old[i]).find(Boolean);
-    if (!difference || difference < 0) return;
+    if (difference < 0 || (!difference && rank[2] !== 1)) return;
     // A partial retry omits the other platform from needs. Explicit failures
     // and skips must still replace that platform's link.
     if (source === priorSource && rank[0] === old[0]) {
-      if (!env.WEB && !env.DEPLOY) url = priorUrl;
-      if (!env.ANDROID && !env.PACKAGE && !env.UPGRADE) apk = priorApk;
+      prior = new URLSearchParams(saved);
     }
   }
 
@@ -34,6 +34,15 @@ module.exports = async function update({ github, context, env = process.env }) {
   let android = status(env.ANDROID);
   if (env.PACKAGE === "failure") android = "Build failed";
   else if (env.UPGRADE === "failure") android = "Upgrade test failed";
+  const check = env.CHECK || prior.get("check") || "";
+  if (!env.WEB && !env.DEPLOY) {
+    url = prior.get("url");
+    web = prior.get("web") || web;
+  }
+  if (!env.ANDROID && !env.PACKAGE && !env.UPGRADE) {
+    apk = prior.get("apk");
+    android = prior.get("android") || android;
+  }
   if (!/^https:\/\/[a-z0-9-]+\.reactor-lab\.pages\.dev\/?$/.test(url)) url = "";
   if (url) {
     web = `[Open preview](${url})`;
@@ -56,10 +65,12 @@ module.exports = async function update({ github, context, env = process.env }) {
   }
   const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
   if (current.state !== "open" || current.head.sha !== pr.head.sha) return;
+  // Persist only validated link inputs and unlinked statuses, never the job environment.
+  const saved = new URLSearchParams({ check, url, apk, web: url ? "" : web, android: apk ? "" : android });
   const body = [
-    `${marker}${rank.join(".")} ${source} ${url} ${apk} -->`,
+    `${marker}${rank.join(".")} ${source} ${saved} -->`,
     "### Test Reactor Lab",
-    `PR commit \`${pr.head.sha.slice(0, 12)}\` · tested merge \`${context.sha.slice(0, 12)}\` · [Build ${context.runNumber}](${run}) — ${status(env.CHECK)}`,
+    `PR commit \`${pr.head.sha.slice(0, 12)}\` · tested merge \`${context.sha.slice(0, 12)}\` · [Build ${context.runNumber}](${run}) — ${status(check)}`,
     "",
     `- **Web** — ${web}`,
     `- **Android Dev** — ${android}`,

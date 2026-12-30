@@ -76,6 +76,7 @@ test("the first finished platform posts immediately, and the final result covers
   await post(1, apk);
   assert.match(comments[0].body, /Web\*\* — Pending/);
   await post(1, web);
+  assert.match(comments[0].body, /Open preview/);
   assert.match(comments[0].body, /Download APK ZIP/);
   await post(2, {...web, ...apk});
   assert.match(comments[0].body, /Open preview/);
@@ -97,6 +98,7 @@ test("partial retries retain only links from the same checked run", async () => 
   context.runNumber++;
   context.runId++;
   await post(1, web);
+  assert.match(comments[0].body, /Open preview/);
   assert.doesNotMatch(comments[0].body, /artifacts/);
   assert.equal(comments.length, 1);
 });
@@ -120,4 +122,14 @@ test("a deleted APK does not prevent publishing a retried preview", async () => 
   await post(1, {WEB: "success", URL: "https://abc.reactor-lab.pages.dev", GITHUB_RUN_ATTEMPT: 2});
   assert.match(comments[0].body, /Open preview/);
   assert.doesNotMatch(comments[0].body, /artifacts/);
+});
+
+test("comment retries keep completed build and failure statuses for omitted jobs", async () => {
+  const {comments, post} = fixture();
+  await post(2, {CHECK: "success", WEB: "failure", UPGRADE: "failure", ANDROID: "skipped"});
+  await post(0, {GITHUB_RUN_ATTEMPT: 2});
+  assert.match(comments[0].body, /Build 8.*Passed/);
+  assert.match(comments[0].body, /Web\*\* — Failed/);
+  await post(1, {GITHUB_RUN_ATTEMPT: 3, WEB: "success", URL: "https://abc.reactor-lab.pages.dev"});
+  assert.match(comments[0].body, /Upgrade test failed/);
 });
