@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { AtomLesson } from "./atom/AtomLesson";
+import { ControlRods } from "./ControlRods";
 import {
   House,
   BookOpen,
@@ -82,6 +83,9 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
               <div>
                 <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
+                {page === "lab" && "id" in item && item.id === "controlRods" && (
+                  <ControlRods />
+                )}
                 {page === "learn" && index === atomIndex && (
                   <button
                     className="cta lesson-start"
