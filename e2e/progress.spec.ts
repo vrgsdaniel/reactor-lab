@@ -13,6 +13,9 @@ test("resume the interrupted comparison from Home and Learn", async ({
   await click("Make a prediction");
   await click("Carbon with a larger mass number");
   await click("Add a neutron");
+  await expect(page.getByRole("status")).toContainText(
+    "Your prediction matches",
+  );
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Compare the nuclei" }),
@@ -25,6 +28,7 @@ test("resume the interrupted comparison from Home and Learn", async ({
     "Your prediction matches",
   );
   await click("Remove a neutron");
+  await expect(page.getByRole("status")).toContainText("Both nuclei");
   await click("Back to Learn");
   await expect(page.getByText("Resume lesson")).toBeFocused();
   await page.reload();
@@ -52,6 +56,7 @@ test("finish after restarting at the challenge and keep credit during review", a
   ]) {
     await page.getByText(name, { exact: true }).click();
   }
+  await expect(page.getByRole("status")).toContainText("nitrogen");
   await page.close();
   const next = await context.newPage();
   await next.setViewportSize({ width: 680, height: 320 });
@@ -59,12 +64,20 @@ test("finish after restarting at the challenge and keep credit during review", a
   await next.getByText("Resume lesson").click();
   await expect(next.getByRole("status")).toContainText("nitrogen");
   await next.getByText("8 protons, 10 neutrons").click();
+  await expect(next.getByRole("status")).toContainText("Oxygen-18");
   await next.reload();
+  const home = await context.newPage();
+  await home.goto("/");
+  await expect(home.getByText(/Step 5 of 5/)).toBeVisible();
   await next.getByText("Finish lesson").press("Enter");
   await expect(next.getByText("Review lesson")).toBeFocused();
+  await expect(home.getByText("Lesson complete")).toBeVisible();
   await next.reload();
   await expect(next.getByText("Lesson complete")).toBeVisible();
   await next.getByText("Review lesson").click();
+  await expect(
+    next.getByRole("heading", { name: "Inside carbon-12" }),
+  ).toBeVisible();
   await next.getByRole("navigation").getByText("Home").click();
   await next.reload();
   await expect(next.getByText("Lesson complete")).toBeVisible();

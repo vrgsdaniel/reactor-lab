@@ -1,12 +1,6 @@
-import Dexie, { type Table } from "dexie";
+import Dexie, { liveQuery, type Table } from "dexie";
 import { useEffect, useState } from "react";
 import { lessonId, restore, type Progress } from "../atom/progress";
-
-function openProgress(): Table<Progress, string> {
-  const db = new Dexie("reactor-lab");
-  db.version(1).stores({ lessons: "" });
-  return db.table("lessons");
-}
 
 export function useLessonProgress() {
   const [progress, setProgress] = useState<Progress>();
@@ -14,23 +8,50 @@ export function useLessonProgress() {
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    async function load() {
+    if (unavailable) return;
+    function fallback() {
+      setUnavailable(true);
+      setProgress((current) => current ?? { completed: false });
+    }
+    try {
+      const db = new Dexie("reactor-lab");
+      db.version(1).stores({ lessons: "" });
+      const lessons = db.table<Progress, string>("lessons");
+      setTable(lessons);
+      // Show committed checkpoints, including changes made in other tabs.
+      const subscription = liveQuery(() => lessons.get(lessonId)).subscribe({
+        next: (saved) => setProgress(restore(saved)),
+        error: fallback,
+      });
+      return () => {
+        subscription.unsubscribe();
+        db.close();
+      };
+    } catch {
+      fallback();
+    }
+  }, [unavailable]);
+
+  async function save(next: Progress) {
+    if (table && !unavailable) {
       try {
-        const lessons = openProgress();
-        const saved = await lessons.get(lessonId);
-        setTable(lessons);
-        setProgress(restore(saved));
+        await table.db.transaction("rw", table, async () => {
+          const saved = await table.get(lessonId);
+          // A stale tab must never revoke earned credit.
+          await table.put(
+            {
+              ...next,
+              completed: next.completed || saved?.completed === true,
+            },
+            lessonId,
+          );
+        });
+        return;
       } catch {
         setUnavailable(true);
-        setProgress({ completed: false });
       }
     }
-    void load();
-  }, []);
-
-  function save(next: Progress) {
     setProgress(next);
-    table?.put(next, lessonId).catch(() => setUnavailable(true));
   }
   return { progress, save, unavailable };
 }

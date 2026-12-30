@@ -33,10 +33,8 @@ function LessonStatus({ progress }: { progress: Progress }) {
         !completed && t("new")
       )}
       <progress
-        className="block my-2 w-full max-w-xs accent-teal-300"
-        aria-label={t(
-          "translation:sections.learn.items." + atomIndex + ".name",
-        )}
+        className="lesson-progress block my-2 w-full max-w-xs"
+        aria-label={t(atomName)}
         value={completed ? stages.length : Math.max(0, step - 1)}
         max={stages.length}
       />
@@ -56,7 +54,7 @@ export function HomePage({ progress }: { progress: Progress }) {
           <span>{t("highlight")}</span>
         </h1>
         {!progress.stage && !progress.completed && <p>{t("intro")}</p>}
-        <h3>{t("sections.learn.items." + atomIndex + ".name")}</h3>
+        <h3>{t(atomName)}</h3>
         <LessonStatus progress={progress} />
         {progress.stage ? (
           <a href={lessonHash} className="cta">
@@ -107,6 +105,8 @@ const atomIndex = en.sections.learn.items.findIndex(
   (item) => item.id === lessonId,
 );
 
+const atomName = "translation:sections.learn.items." + atomIndex + ".name";
+
 export function SectionPage({
   page,
   progress,
@@ -115,7 +115,7 @@ export function SectionPage({
 }: {
   page: keyof typeof en.sections;
   progress: Progress;
-  save: (next: Progress) => void;
+  save: (next: Progress) => Promise<void>;
   inLesson: boolean;
 }) {
   const started = inLesson && !!progress.stage;
@@ -130,7 +130,7 @@ export function SectionPage({
     <section className="inside">
       {page === "learn" && started ? (
         <AtomLesson
-          name={t("sections.learn.items." + atomIndex + ".name")}
+          name={t(atomName)}
           progress={progress}
           save={save}
           onExit={() => {

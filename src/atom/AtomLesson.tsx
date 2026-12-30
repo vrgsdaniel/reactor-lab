@@ -38,7 +38,7 @@ export function AtomLesson({
 }: {
   name: string;
   progress: Progress;
-  save: (progress: Progress) => void;
+  save: (progress: Progress) => Promise<void>;
   onExit: () => void;
 }) {
   const { t } = useTranslation("atom");
@@ -185,8 +185,8 @@ export function AtomLesson({
       )}
       <button
         className={passed ? "cta" : ""}
-        onClick={() => {
-          if (passed) save({ completed: true });
+        onClick={async () => {
+          if (passed) await save({ completed: true });
           onExit();
         }}
       >
