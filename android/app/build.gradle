@@ -23,7 +23,11 @@ android {
     buildFeatures { buildConfig = true }
     flavorDimensions "channel"
     productFlavors {
-        production { dimension "channel" }
+        production {
+            dimension "channel"
+            versionCode providers.gradleProperty("productionVersionCode").map { it.toInteger() }.getOrElse(1)
+            versionName providers.gradleProperty("productionVersionName").getOrElse("1.0")
+        }
         dev {
             dimension "channel"
             applicationIdSuffix ".dev"
