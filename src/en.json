@@ -1,4 +1,8 @@
 {
+  "onboarding": {
+    "title": "Inside a nuclear power station",
+    "prompt": "Deep inside the reactor, tiny particles called neutrons keep a chain reaction going. What changes when control rods enter the core?"
+  },
   "controlRods": {
     "start": "Try Control Rods",
     "predict": "Predict",

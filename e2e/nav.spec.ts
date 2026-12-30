@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test("navigate the four destinations and restore the active page", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#home");
   const nav = page.getByRole("navigation");
   for (const name of ["Home", "Learn", "Lab", "Library"]) {
     await nav.getByRole("link", { name, exact: true }).click();
@@ -31,6 +31,6 @@ test("the launch background stays navy before and after the app loads", async ({
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
   await page.unroute("**/*.js");
   await page.reload();
-  await expect(page.getByRole("navigation")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try Control Rods" })).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
 });

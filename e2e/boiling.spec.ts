@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("predict, explore and repeat Boiling Point", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#home");
   await page.getByRole("navigation").getByText("Lab", { exact: true }).click();
   await page.getByText("Open Boiling Point").click();
   const lab = page.getByRole("region", { name: "Boiling Point" });

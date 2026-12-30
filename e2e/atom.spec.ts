@@ -5,7 +5,7 @@ test("compare nuclei and correct a mistaken isotope identification", async ({
 }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.goto("/");
+  await page.goto("/#home");
   await page.getByRole("link", { name: "Explore lessons" }).click();
   await button("Start lesson · 5–10 min").press("Enter");
   await expect(
@@ -62,7 +62,7 @@ test("read feedback above the phone navigation with a keyboard", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.goto("/");
+  await page.goto("/#home");
   await page.getByRole("navigation").getByText("Learn").press("Enter");
   for (const name of [
     "Start lesson · 5–10 min",
@@ -119,7 +119,7 @@ test("Profile and About preserve an open lesson and its exit", async ({
 }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.goto("/");
+  await page.goto("/#home");
   await page.getByRole("link", { name: "Explore lessons" }).click();
   const start = button("Start lesson · 5–10 min");
   await start.click();

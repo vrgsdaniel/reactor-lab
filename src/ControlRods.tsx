@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observe, type Position } from "./rods";
 import "./rods.css";
 
@@ -49,9 +49,13 @@ function Illustration({ position }: { position: Position }) {
   );
 }
 
-export function ControlRods() {
+export function ControlRods({ startOpen }: { startOpen: boolean }) {
   const t = useRodText();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
+  const question = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (startOpen) question.current?.focus();
+  }, [startOpen]);
   const [prediction, setPrediction] = useState<(typeof predictions)[number]>();
   const [position, setPosition] = useState<Position>("raised");
   const [free, setFree] = useState(false);
@@ -70,7 +74,7 @@ export function ControlRods() {
       ) : !prediction ? (
         <>
           <small>{t("predict")}</small>
-          <strong>{t("question")}</strong>
+          <strong tabIndex={-1} ref={question}>{t("question")}</strong>
           <div className="choices">
             {predictions.map((choice) => (
               <button key={choice} onClick={() => setPrediction(choice)}>
