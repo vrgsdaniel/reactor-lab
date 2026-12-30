@@ -23,3 +23,16 @@ for phase in write read; do
     fi
   done
 done
+
+# The original baseline has no progress store. Exercise an in-place replacement
+# with the progress-capable Dev APK as well as the base-to-head upgrade above.
+package=com.vrgsdaniel.reactorlab.dev
+for phase in progress-write progress-read; do
+  adb shell am force-stop "$package"
+  if [[ "$phase" == progress-read ]]; then
+    install_variant . dev
+  fi
+  adb shell am instrument -w -e phase "$phase" "$package.test/androidx.test.runner.AndroidJUnitRunner" |
+    tee identity.log
+  grep -F 'OK (1 test)' identity.log
+done

@@ -13,6 +13,8 @@ import water from "./water.json";
 import { ProfileSettings } from "./settings";
 import { loadPreferences } from "./storage/preferences";
 import { feedback } from "./feedback";
+import { useLessonProgress } from "./storage/progress";
+import { lessonHash } from "./atom/progress";
 import { currentPage, pages } from "./navigation";
 import { HomePage, SectionPage, icons } from "./pages";
 
@@ -31,11 +33,13 @@ function App() {
     buildInfo?.then(setInfo).catch(console.error);
   }, []);
   const { t } = useTranslation();
-  const [page, setPage] = useState(() => currentPage(location.hash));
+  const { progress, save, unavailable } = useLessonProgress();
+  const [hash, setHash] = useState(location.hash);
+  const page = hash === lessonHash ? "learn" : currentPage(hash);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     function navigate() {
-      setPage(currentPage(location.hash));
+      setHash(location.hash);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
@@ -97,7 +101,11 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? <HomePage /> : <SectionPage key={page} page={page} />}
+        {unavailable && <p role="alert">{t("atom:unsaved")}</p>}
+        {progress && (page === "home"
+          ? <HomePage progress={progress} />
+          : <SectionPage key={page} page={page} progress={progress} save={save}
+              inLesson={hash === lessonHash} />)}
       </main>
     </>
   );

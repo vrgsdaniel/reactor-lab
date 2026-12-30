@@ -55,7 +55,7 @@ test("compare nuclei and correct a mistaken isotope identification", async ({
   await page.keyboard.press("Space");
   await expect(page.getByRole("status")).toContainText("Oxygen-18");
   await button("Finish lesson").click();
-  await expect(button("Start lesson · 5–10 min")).toBeFocused();
+  await expect(button("Review lesson")).toBeFocused();
 });
 
 test("read feedback above the phone navigation with a keyboard", async ({
@@ -135,7 +135,7 @@ test("Profile and About preserve an open lesson and its exit", async ({
     page.getByRole("heading", { name: "Inside carbon-12" }),
   ).toBeVisible();
   await button("Back to Learn").click();
-  await expect(start).toBeFocused();
+  await expect(button("Resume lesson")).toBeFocused();
   await button("Profile settings").click();
   await expect(
     page.getByRole("switch", { name: "Sound effects" }),

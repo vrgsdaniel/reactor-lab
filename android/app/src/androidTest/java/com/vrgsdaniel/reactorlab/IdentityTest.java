@@ -18,6 +18,21 @@ public class IdentityTest {
         return result.get(10, TimeUnit.SECONDS);
     }
 
+    private void waitFor(ActivityScenario<MainActivity> app, String condition) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + 30000;
+        while (!"true".equals(evaluate(app, condition))) {
+            assertTrue(condition, SystemClock.elapsedRealtime() < deadline);
+            Thread.sleep(200);
+        }
+    }
+
+    private void click(ActivityScenario<MainActivity> app, String label) throws Exception {
+        String find = "Array.from(document.querySelectorAll('main a, main button'))"
+            + ".find(el => el.textContent.trim() === '" + label + "')";
+        waitFor(app, "!!" + find);
+        evaluate(app, find + ".click()");
+    }
+
     @Test
     public void identityAndStorage() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -40,6 +55,26 @@ public class IdentityTest {
             assertTrue(about, about.contains("Build " + BuildConfig.VERSION_CODE));
 
             String phase = InstrumentationRegistry.getArguments().getString("phase");
+            if ("progress-write".equals(phase) || "progress-read".equals(phase)) {
+                evaluate(app, "document.querySelector('dialog[open]').close()");
+                evaluate(app, "location.hash = 'home'");
+                if ("progress-write".equals(phase)) {
+                    click(app, "Explore lessons");
+                    click(app, "Start lesson · 5–10 min");
+                    click(app, "Make a prediction");
+                    click(app, "Carbon with a larger mass number");
+                    click(app, "Add a neutron");
+                    waitFor(app, "document.body.innerText.includes('Your prediction matches')");
+                    app.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
+                    Thread.sleep(2000);
+                } else {
+                    click(app, "Resume lesson");
+                    waitFor(app, "document.body.innerText.includes('Your prediction matches')");
+                    click(app, "Explain the pattern");
+                    waitFor(app, "document.body.innerText.includes('What makes an isotope?')");
+                }
+                return;
+            }
             assertTrue("Expected write or read phase", "write".equals(phase) || "read".equals(phase));
             if (phase.equals("write")) {
                 evaluate(app, "localStorage.setItem('identity-test', '" + id + "')");
