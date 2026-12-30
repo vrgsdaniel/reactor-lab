@@ -29,13 +29,13 @@ public class IdentityTest {
 
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
             long deadline = SystemClock.elapsedRealtime() + 30000;
-            while (!"true".equals(evaluate(app, "!!document.querySelector('dialog code')"))) {
+            while (!"true".equals(evaluate(app, "!!document.querySelector('dialog[aria-labelledby=about] code')"))) {
                 assertTrue("Android build details did not load", SystemClock.elapsedRealtime() < deadline);
                 Thread.sleep(250);
             }
             assertEquals(String.valueOf(dev), evaluate(app, "document.querySelector('header').innerText.includes('DEV')"));
-            evaluate(app, "document.querySelector('header button').click()");
-            String about = evaluate(app, "document.querySelector('dialog[open]').innerText");
+            evaluate(app, "document.querySelector('header button[aria-label=\"About Reactor Lab\"]').click()");
+            String about = evaluate(app, "document.querySelector('dialog[aria-labelledby=about][open]').innerText");
             assertTrue(about, about.contains(BuildConfig.GIT_COMMIT));
             assertTrue(about, about.contains("Build " + BuildConfig.VERSION_CODE));
 

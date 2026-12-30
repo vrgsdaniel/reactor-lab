@@ -7,6 +7,9 @@ import { Atom, Info, X } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import en from "./en.json";
+import { ProfileSettings } from "./settings";
+import { loadPreferences } from "./storage/preferences";
+import { feedback } from "./feedback";
 import { currentPage, pages } from "./navigation";
 import { HomePage, SectionPage, icons } from "./pages";
 
@@ -19,6 +22,7 @@ const buildInfo = Capacitor.getPlatform() === "android"
   : undefined;
 
 function App() {
+  const [preferences, setPreferences] = useState(loadPreferences);
   const [info, setInfo] = useState<BuildInfo>();
   useEffect(() => {
     buildInfo?.then(setInfo).catch(console.error);
@@ -52,6 +56,7 @@ function App() {
               return (
                 <a
                   key={key}
+                  onClick={() => feedback(preferences)}
                   href={"#" + key}
                   aria-current={page === key ? "page" : undefined}
                 >
@@ -61,12 +66,15 @@ function App() {
               );
             })}
           </nav>
-          <button
-            aria-label={t("about")}
-            onClick={() => about.current?.showModal()}
-          >
-            <Info size={21} />
-          </button>
+          <div className="flex gap-2">
+            <ProfileSettings preferences={preferences} onChange={setPreferences} />
+            <button
+              aria-label={t("about")}
+              onClick={() => about.current?.showModal()}
+            >
+              <Info size={21} />
+            </button>
+          </div>
         </div>
       </header>
       <dialog ref={about} aria-labelledby="about">
