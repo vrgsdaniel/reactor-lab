@@ -7,12 +7,13 @@ import { Atom, Info, X } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import en from "./en.json";
+import water from "./water.json";
 import { currentPage, pages } from "./navigation";
 import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en } } });
+  .init({ lng: "en", resources: { en: { translation: en, water } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
