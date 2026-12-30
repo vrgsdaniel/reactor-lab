@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("profile remembers each combination of feedback preferences", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#home");
   const profile = page.getByRole("button", { name: "Profile settings" });
   const sound = page.getByRole("switch", { name: "Sound effects" });
   const haptics = page.getByRole("switch", { name: "Haptics" });
@@ -34,7 +34,7 @@ test("tab feedback follows each preference even when vibration fails", async ({ 
       throw new DOMException("Unavailable", "NotSupportedError");
     };
   });
-  await page.goto("/");
+  await page.goto("/#home");
   for (const [tab, option, expected] of [
     ["Learn", "Sound effects", ["effect:sound"]],
     ["Lab", "Haptics", ["effect:haptics", "effect:sound"]],
@@ -66,7 +66,7 @@ test("blocked storage keeps preferences usable until reload", async ({ page }) =
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/#home");
   const profile = page.getByRole("button", { name: "Profile settings" });
   const sound = page.getByRole("switch", { name: "Sound effects" });
   await profile.click();

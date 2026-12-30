@@ -6,6 +6,17 @@ install_variant() {
   adb install -r -t "$output/androidTest/$flavor/debug/app-$flavor-debug-androidTest.apk"
 }
 
+run_phase() {
+  local package="$1" phase="$2"
+  adb shell am force-stop "$package"
+  if ! adb shell am instrument -w -e phase "$phase" "$package.test/androidx.test.runner.AndroidJUnitRunner" |
+    tee identity.log || ! grep -qF 'OK (1 test)' identity.log; then
+    echo "::error::$package failed during $phase"
+    head -n 10 identity.log | sed 's/^/::error::/'
+    exit 1
+  fi
+}
+
 install_variant . production
 install_variant "${1:-.}" dev
 for phase in write read; do
@@ -14,25 +25,12 @@ for phase in write read; do
     install_variant . dev
   fi
   for package in com.vrgsdaniel.reactorlab{,.dev}; do
-    adb shell am force-stop "$package"
-    adb shell am instrument -w -e phase "$phase" "$package.test/androidx.test.runner.AndroidJUnitRunner" |
-      tee identity.log
-    if ! grep -F 'OK (1 test)' identity.log; then
-      head -n 10 identity.log | sed 's/^/::error::/'
-      exit 1
-    fi
+    run_phase "$package" "$phase"
   done
 done
 
 # The original baseline has no progress store. Exercise an in-place replacement
 # with the progress-capable Dev APK as well as the base-to-head upgrade above.
-package=com.vrgsdaniel.reactorlab.dev
-for phase in progress-write progress-read; do
-  adb shell am force-stop "$package"
-  if [[ "$phase" == progress-read ]]; then
-    install_variant . dev
-  fi
-  adb shell am instrument -w -e phase "$phase" "$package.test/androidx.test.runner.AndroidJUnitRunner" |
-    tee identity.log
-  grep -F 'OK (1 test)' identity.log
-done
+run_phase com.vrgsdaniel.reactorlab.dev progress-write
+install_variant . dev
+run_phase com.vrgsdaniel.reactorlab.dev progress-read

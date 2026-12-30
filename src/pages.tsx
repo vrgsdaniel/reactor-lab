@@ -112,11 +112,13 @@ export function SectionPage({
   progress,
   save,
   inLesson,
+  firstExperiment,
 }: {
   page: keyof typeof en.sections;
   progress: Progress;
   save: (next: Progress) => Promise<void>;
   inLesson: boolean;
+  firstExperiment: boolean;
 }) {
   const started = inLesson && !!progress.stage;
   const wasOpen = useRef(started);
@@ -148,12 +150,12 @@ export function SectionPage({
               <div>
                 <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-                {page === "lab" &&
-                  "id" in item &&
-                  item.id === "controlRods" && <ControlRods />}
-                {page === "lab" &&
-                  "activity" in item &&
-                  item.activity === "boiling-point" && <BoilingPoint />}
+                {page === "lab" && "id" in item && item.id === "controlRods" && (
+                  <ControlRods startOpen={firstExperiment} />
+                )}
+                {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
+                  <BoilingPoint />
+                )}
                 {page === "learn" && index === atomIndex && (
                   <>
                     <LessonStatus progress={progress} />

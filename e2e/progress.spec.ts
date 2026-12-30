@@ -4,7 +4,7 @@ test("resume the interrupted comparison from Home and Learn", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.goto("/");
+  await page.goto("/#home");
   const click = (name: string) =>
     page.getByText(name, { exact: true }).press("Enter");
   await click("Explore lessons");
@@ -40,7 +40,7 @@ test("finish after restarting at the challenge and keep credit during review", a
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/#home");
   await page.reload();
   await expect(page.getByText("Not started")).toBeVisible();
   await expect(page.getByText("Available reactors · None yet")).toBeVisible();
@@ -60,14 +60,14 @@ test("finish after restarting at the challenge and keep credit during review", a
   await page.close();
   const next = await context.newPage();
   await next.setViewportSize({ width: 680, height: 320 });
-  await next.goto("/");
+  await next.goto("/#home");
   await next.getByText("Resume lesson").click();
   await expect(next.getByRole("status")).toContainText("nitrogen");
   await next.getByText("8 protons, 10 neutrons").click();
   await expect(next.getByRole("status")).toContainText("Oxygen-18");
   await next.reload();
   const home = await context.newPage();
-  await home.goto("/");
+  await home.goto("/#home");
   await expect(home.getByText(/Step 5 of 5/)).toBeVisible();
   await next.getByText("Finish lesson").press("Enter");
   await expect(next.getByText("Review lesson")).toBeFocused();
@@ -91,7 +91,7 @@ test("continue in memory when IndexedDB is disabled", async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, "indexedDB", { value: undefined }),
   );
-  await page.goto("/");
+  await page.goto("/#home");
   await expect(page.getByRole("alert")).toContainText("this session");
   for (const name of [
     "Explore lessons",
@@ -105,4 +105,42 @@ test("continue in memory when IndexedDB is disabled", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "What will change?" }),
   ).toBeVisible();
+});
+
+test("first launch through Control Rods resumes the saved Atom comparison on return", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try Control Rods" }).press("Enter");
+  await expect(page.getByText(/When rods absorb more neutrons/)).toBeFocused();
+  await page.getByRole("button", { name: "It falls" }).click();
+  await expect(page.getByText("Fission heating · baseline")).toBeVisible();
+  await page.getByRole("navigation").getByText("Home").click();
+  await page.getByRole("link", { name: "Explore lessons" }).click();
+  for (const name of [
+    "Start lesson · 5–10 min",
+    "Make a prediction",
+    "Carbon with a larger mass number",
+    "Add a neutron",
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(page.getByRole("status")).toContainText("Your prediction matches");
+  await page.close();
+
+  const reopened = await context.newPage();
+  await reopened.setViewportSize({ width: 680, height: 320 });
+  await reopened.goto("/");
+  await expect(reopened.getByText(/Step 3 of 5/)).toBeVisible();
+  await expect(reopened.getByRole("button", { name: "Try Control Rods" })).toHaveCount(0);
+  await reopened.getByRole("link", { name: "Resume lesson" }).press("Enter");
+  await expect(reopened).toHaveURL(/#learn\/inside-the-atom$/);
+  await expect(reopened.getByRole("heading", { name: "Compare the nuclei" })).toBeFocused();
+  await expect(reopened.getByRole("heading", { name: "Carbon-13" })).toBeVisible();
+  await expect(reopened.getByRole("status")).toContainText("Your prediction matches");
+  await reopened.getByRole("button", { name: "Remove a neutron" }).click();
+  await expect(reopened.getByRole("status")).toContainText("Both nuclei");
 });

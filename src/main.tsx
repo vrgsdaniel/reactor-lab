@@ -16,6 +16,8 @@ import { feedback } from "./feedback";
 import { useLessonProgress } from "./storage/progress";
 import { lessonHash } from "./atom/progress";
 import { currentPage, pages } from "./navigation";
+import { completeOnboarding, hasCompletedOnboarding } from "./storage/onboarding";
+import { Onboarding } from "./Onboarding";
 import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
@@ -34,20 +36,33 @@ function App() {
   }, []);
   const { t } = useTranslation();
   const { progress, save, unavailable } = useLessonProgress();
-  const [hash, setHash] = useState(location.hash);
-  const page = hash === lessonHash ? "learn" : currentPage(hash);
+  const [route, setRoute] = useState(() =>
+    !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
+  );
+  const page = route === "intro" ? "intro"
+    : route === "firstExperiment" ? "lab"
+    : route === lessonHash ? "learn"
+    : currentPage(route);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     function navigate() {
-      setHash(location.hash);
+      setRoute(location.hash);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
   useEffect(() => {
-    document.title = t(page) + " · " + t("brand");
+    document.title = page === "intro" ? t("brand") : t(page) + " · " + t("brand");
   }, [page, t]);
+  if (page === "intro") {
+    return (
+      <Onboarding onStart={() => {
+        completeOnboarding();
+        setRoute("firstExperiment");
+      }} />
+    );
+  }
   return (
     <>
       <header>
@@ -105,7 +120,7 @@ function App() {
         {progress && (page === "home"
           ? <HomePage progress={progress} />
           : <SectionPage key={page} page={page} progress={progress} save={save}
-              inLesson={hash === lessonHash} />)}
+              inLesson={route === lessonHash} firstExperiment={route === "firstExperiment"} />)}
       </main>
     </>
   );
