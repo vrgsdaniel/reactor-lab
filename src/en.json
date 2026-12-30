@@ -70,6 +70,7 @@
       "summary": "Follow the journey from atoms to electricity.",
       "items": [
         {
+          "id": "inside-the-atom",
           "name": "Inside the Atom",
           "detail": "How can you tell two isotopes of an element apart?"
         },

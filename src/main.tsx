@@ -1,3 +1,5 @@
+import { reading } from "./atom/reading";
+import atom from "./atom/en.json";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import i18n from "i18next";
@@ -15,7 +17,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en } } });
+  .init({ lng: "en", resources: { en: { translation: en, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
@@ -94,7 +96,7 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? <HomePage /> : <SectionPage page={page} />}
+        {page === "home" ? <HomePage /> : <SectionPage key={page} page={page} />}
       </main>
     </>
   );
