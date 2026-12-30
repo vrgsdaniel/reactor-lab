@@ -1,3 +1,5 @@
+import { reading } from "./atom/reading";
+import atom from "./atom/en.json";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import i18n from "i18next";
@@ -8,18 +10,22 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import en from "./en.json";
 import water from "./water.json";
+import { ProfileSettings } from "./settings";
+import { loadPreferences } from "./storage/preferences";
+import { feedback } from "./feedback";
 import { currentPage, pages } from "./navigation";
 import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, water } } });
+  .init({ lng: "en", resources: { en: { translation: en, water, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
   : undefined;
 
 function App() {
+  const [preferences, setPreferences] = useState(loadPreferences);
   const [info, setInfo] = useState<BuildInfo>();
   useEffect(() => {
     buildInfo?.then(setInfo).catch(console.error);
@@ -53,6 +59,7 @@ function App() {
               return (
                 <a
                   key={key}
+                  onClick={() => feedback(preferences)}
                   href={"#" + key}
                   aria-current={page === key ? "page" : undefined}
                 >
@@ -62,12 +69,15 @@ function App() {
               );
             })}
           </nav>
-          <button
-            aria-label={t("about")}
-            onClick={() => about.current?.showModal()}
-          >
-            <Info size={21} />
-          </button>
+          <div className="flex gap-2">
+            <ProfileSettings preferences={preferences} onChange={setPreferences} />
+            <button
+              aria-label={t("about")}
+              onClick={() => about.current?.showModal()}
+            >
+              <Info size={21} />
+            </button>
+          </div>
         </div>
       </header>
       <dialog ref={about} aria-labelledby="about">
@@ -87,7 +97,7 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? <HomePage /> : <SectionPage page={page} />}
+        {page === "home" ? <HomePage /> : <SectionPage key={page} page={page} />}
       </main>
     </>
   );

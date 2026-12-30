@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor/android": "^8.7.2",
     "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
     "@capacitor/ios": "^8.7.2",
     "@fontsource-variable/manrope": "^6.0.0",
     "d3-scale": "^4.0.3",

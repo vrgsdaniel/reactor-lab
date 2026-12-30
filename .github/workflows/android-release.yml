@@ -1,0 +1,195 @@
+name: Android stable release
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - .github/workflows/android-release.yml
+      - .github/scripts/release-*.py
+      - android/test-production.sh
+      - android/app/build.gradle
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-android-${{ github.event.pull_request.number || 'stable' }}
+  queue: max
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'vrgsdaniel/reactor-lab' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease &&
+        !github.event.release.draft && startsWith(github.ref, 'refs/tags/v')) ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'))
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.version.outputs.code }}
+      previous: ${{ steps.version.outputs.previous }}
+      bundle: ${{ steps.bundle.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/scripts/release-test.py
+      - name: Validate stable tag and main ancestry
+        id: version
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$GITHUB_SHA"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            python3 .github/scripts/release-version.py "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run e2e
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npx cap sync android
+      - name: Build release candidate or debug rehearsal
+        working-directory: android
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          mkdir ../bundle
+          ./gradlew :app:assembleDevDebug
+          cp app/build/outputs/apk/dev/debug/app-dev-debug.apk ../bundle/dev.apk
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            ./gradlew :app:assembleProductionRelease -PproductionVersionCode="$CODE" -PproductionVersionName="${GITHUB_REF_NAME#v}"
+            cp app/build/outputs/apk/production/release/app-production-release-unsigned.apk ../bundle/unsigned.apk
+          else
+            ./gradlew :app:assembleProductionDebug -PproductionVersionCode=2
+            cp app/build/outputs/apk/production/debug/app-production-debug.apk ../bundle/previous.apk
+            ./gradlew :app:assembleProductionDebug -PproductionVersionCode=3
+            cp app/build/outputs/apk/production/debug/app-production-debug.apk ../bundle/current.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        id: bundle
+        with:
+          name: installation-test-${{ github.run_attempt }}
+          path: bundle/
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    needs: prepare
+    if: github.event_name == 'release'
+    environment: android-production
+    permissions: {}
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.signed.outputs.artifact-id }}
+      digest: ${{ steps.sign.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.bundle }}
+          merge-multiple: true
+      - name: Verify package and sign with the pinned production identity
+        id: sign
+        env:
+          CODE: ${{ needs.prepare.outputs.code }}
+          STORE: ${{ secrets.ANDROID_PRODUCTION_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_PRODUCTION_PASSWORD }}
+          FINGERPRINT: ${{ vars.ANDROID_PRODUCTION_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/aapt" dump badging unsigned.apk > metadata
+          grep -F "package: name='com.vrgsdaniel.reactorlab' versionCode='$CODE' versionName='${GITHUB_REF_NAME#v}'" metadata
+          if grep -q '^application-debuggable' metadata; then exit 1; fi
+          key="$RUNNER_TEMP/production.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$STORE" | base64 --decode > "$key"
+          unset STORE
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias reactor-production --ks-pass env:PASSWORD --out current.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs current.apk > certificate
+          test -n "$FINGERPRINT"
+          grep -Fxi "Signer #1 certificate SHA-256 digest: $FINGERPRINT" certificate
+          echo "digest=$(sha256sum current.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        id: signed
+        with:
+          name: signed-candidate-${{ github.run_attempt }}
+          path: current.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  install:
+    needs: [prepare, sign]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.sign.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.bundle }}
+          merge-multiple: true
+          path: installation
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'release'
+        with:
+          artifact-ids: ${{ needs.sign.outputs.signed }}
+          merge-multiple: true
+          path: installation
+      - name: Fetch earlier production APK
+        if: needs.prepare.outputs.previous != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.prepare.outputs.previous }}
+        run: gh release download "$PREVIOUS" -p "Reactor-Lab-$PREVIOUS.apk" -O installation/previous.apk
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          working-directory: installation
+          script: bash ../android/test-production.sh
+
+  publish:
+    needs: [sign, install]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.sign.outputs.signed }}
+          merge-multiple: true
+      - name: Recheck release and publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.sign.outputs.digest }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          set -euo pipefail
+          echo "$DIGEST  current.apk" | sha256sum --check
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=$(gh api "$repo/releases/$RELEASE_ID" --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          test "$tag" = "$GITHUB_REF_NAME"
+          test "$(gh api "$repo/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          file="Reactor-Lab-$tag.apk"
+          mv current.apk "$file"
+          gh release upload "$tag" "$file" --repo "$GITHUB_REPOSITORY"
