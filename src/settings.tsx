@@ -1,19 +1,10 @@
+import { savePreferences } from "./storage/preferences";
 import { feedback, type Preferences } from "./feedback";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleUserRound, X } from "lucide-react";
 
 const options = ["sound", "haptics"] as const;
-const key = "reactor-lab.feedback";
-
-export function loadPreferences(): Preferences {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
-    return { sound: saved.sound === true, haptics: saved.haptics === true };
-  } catch {
-    return { sound: false, haptics: false };
-  }
-}
 
 export function ProfileSettings({ preferences, onChange }: {
   preferences: Preferences;
@@ -29,12 +20,7 @@ export function ProfileSettings({ preferences, onChange }: {
       sound: next.sound && !preferences.sound,
       haptics: next.haptics && !preferences.haptics,
     });
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setUnsaved(false);
-    } catch {
-      setUnsaved(true);
-    }
+    setUnsaved(!savePreferences(next));
   }
 
   return (

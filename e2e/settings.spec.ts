@@ -57,3 +57,27 @@ test("tab feedback follows each preference even when vibration fails", async ({ 
     expect(errors).toEqual([]);
   }
 });
+
+test("blocked storage keeps preferences usable until reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Storage blocked", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/");
+  const profile = page.getByRole("button", { name: "Profile settings" });
+  const sound = page.getByRole("switch", { name: "Sound effects" });
+  await profile.click();
+  await expect(sound).not.toBeChecked();
+  await sound.click();
+  await expect(page.getByRole("status")).toHaveText("Changes only apply until you reload.");
+  await page.getByRole("button", { name: "Close" }).click();
+  await profile.click();
+  await expect(sound).toBeChecked();
+  await page.reload();
+  await profile.click();
+  await expect(sound).not.toBeChecked();
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
