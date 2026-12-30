@@ -28,7 +28,7 @@ For carbon-12, 6 + 6 = 12. For carbon-13, 6 + 7 = 13. The number after the hyphe
 
 Subtract Z from both sides of A = Z + N. That leaves N = A − Z. In carbon-13, 13 − 6 = 7 neutrons. [1, 2]
 
-Try it with nitrogen-15. Its atomic number is 7. Work out its neutron count before opening the answer.
+Try it with nitrogen-15. Its atomic number is 7. [2] Work out its neutron count before opening the answer.
 
 ## solution
 

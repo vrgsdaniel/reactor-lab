@@ -163,15 +163,17 @@ export function AtomLesson({
       )}
       {stage === "challenge" && (
         <>
-          {lesson.answers.map((option, index) => (
-            <button
-              key={option.choice}
-              aria-pressed={answer === index}
-              onClick={() => setAnswer(index)}
-            >
-              {t("answers." + index + ".choice")}
-            </button>
-          ))}
+          <div className="isotope-choices">
+            {lesson.answers.map((option, index) => (
+              <button
+                key={option.choice}
+                aria-pressed={answer === index}
+                onClick={() => setAnswer(index)}
+              >
+                {t("answers." + index + ".choice")}
+              </button>
+            ))}
+          </div>
           <p ref={feedback} role="status">
             {answer !== undefined && t("answers." + answer + ".feedback")}
           </p>

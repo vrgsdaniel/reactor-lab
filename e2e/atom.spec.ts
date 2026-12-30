@@ -37,9 +37,22 @@ test("compare nuclei and correct a mistaken isotope identification", async ({
   await page.getByText("Working backwards").click();
   await expect(page.getByText(/13 − 6 = 7/)).toBeVisible();
   await button("Try a new pair").click();
-  await button("7 protons, 9 neutrons").click();
+  await page.setViewportSize({ width: 680, height: 320 });
+  const wrong = button("7 protons, 9 neutrons");
+  await wrong.press("Enter");
   await expect(page.getByRole("status")).toContainText("nitrogen");
-  await button("8 protons, 10 neutrons").click();
+  await expect(wrong).toBeFocused();
+  await expect
+    .poll(async () => {
+      const focus = await wrong.boundingBox();
+      const message = await page.getByRole("status").boundingBox();
+      const nav = await page.getByRole("navigation").boundingBox();
+      return focus!.y >= 6 && message!.y + message!.height <= nav!.y;
+    })
+    .toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(button("8 protons, 10 neutrons")).toBeFocused();
+  await page.keyboard.press("Space");
   await expect(page.getByRole("status")).toContainText("Oxygen-18");
   await button("Finish lesson").click();
   await expect(button("Start lesson · 5–10 min")).toBeFocused();
@@ -99,4 +112,32 @@ test("read feedback above the phone navigation with a keyboard", async ({
   await expect(
     page.getByRole("button", { name: "Add a neutron" }),
   ).toBeFocused();
+});
+
+test("Profile and About preserve an open lesson and its exit", async ({
+  page,
+}) => {
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore lessons" }).click();
+  const start = button("Start lesson · 5–10 min");
+  await start.click();
+  await button("Profile settings").click();
+  await page.getByRole("switch", { name: "Sound effects" }).check();
+  await button("Close").click();
+  await button("About Reactor Lab").click();
+  await expect(
+    page.getByRole("dialog", { name: "About Reactor Lab" }),
+  ).toBeVisible();
+  await button("Close").click();
+  await expect(
+    page.getByRole("heading", { name: "Inside carbon-12" }),
+  ).toBeVisible();
+  await button("Back to Learn").click();
+  await expect(start).toBeFocused();
+  await button("Profile settings").click();
+  await expect(
+    page.getByRole("switch", { name: "Sound effects" }),
+  ).toBeChecked();
 });
