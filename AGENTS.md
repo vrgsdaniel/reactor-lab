@@ -1,5 +1,7 @@
 ## Agent skills
 
+For app changes, apply the [review rules for `src/`](src/AGENTS.md). Follow the [security policy](SECURITY.md) throughout the repository.
+
 ### Issue tracker
 
 Issues and specs are tracked in GitHub Issues. See `docs/agents/issue-tracker.md`.
