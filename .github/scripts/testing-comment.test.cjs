@@ -10,6 +10,7 @@ function fixture() {
     payload: { pull_request: { number: 12, head } },
     sha: "merge", runId: 55, runNumber: 8,
   };
+  const current = { sha: head.sha };
   const github = {
     paginate: async () => comments,
     rest: {
@@ -20,14 +21,14 @@ function fixture() {
           comments[0].body = body;
         },
       },
-      pulls: { get: async () => ({ data: { state: "open", head: {sha: "abc"} } }) },
-      actions: { getArtifact: async () => ({ data: { id: 42, expires_at: "2030-01-01T10:00:00Z" } }) },
+      pulls: { get: async () => ({ data: { state: "open", head: {sha: current.sha} } }) },
+      actions: { getArtifact: async () => ({ data: { id: 42, workflow_run: { id: 55 }, expires_at: "2030-01-01T10:00:00Z" } }) },
     },
   };
   const post = (phase, fields = {}) => update({ context, github, env: {
     GITHUB_SERVER_URL: "https://github.com", GITHUB_RUN_ATTEMPT: 1, PHASE: phase, ...fields,
   } });
-  return { comments, context, post, head };
+  return { comments, context, post, head, current, github };
 }
 
 test("replace old links and reject stale phases, attempts and runs", async () => {
@@ -37,8 +38,8 @@ test("replace old links and reject stale phases, attempts and runs", async () =>
   assert.match(comments[0].body, /Web\*\* — Failed/);
   assert.match(comments[0].body, /artifacts\/42.*2030-01-01/);
   await post(0, { GITHUB_RUN_ATTEMPT: 2 });
-  await post(2, { ANDROID: "success", APK: "42" });
-  assert.doesNotMatch(comments[0].body, /artifacts/);
+  await post(2, { ANDROID: "failure" });
+  assert.match(comments[0].body, /artifacts\/42/);
   context.runNumber++;
   await post(1, { WEB: "success", URL: "https://abc.reactor-lab.pages.dev" });
   await post(0);
@@ -79,4 +80,44 @@ test("the first finished platform posts immediately, and the final result covers
   await post(2, {...web, ...apk});
   assert.match(comments[0].body, /Open preview/);
   assert.match(comments[0].body, /Download APK ZIP/);
+});
+
+test("partial retries retain only links from the same checked run", async () => {
+  const {comments, context, post} = fixture();
+  const web = { WEB: "success", URL: "https://abc.reactor-lab.pages.dev" };
+  const apk = { ANDROID: "success", APK: "42" };
+  await post(2, {...web, ...apk});
+  await post(1, {...web, GITHUB_RUN_ATTEMPT: 2});
+  assert.match(comments[0].body, /Download APK ZIP/);
+  await post(1, {...apk, GITHUB_RUN_ATTEMPT: 3});
+  assert.match(comments[0].body, /Open preview/);
+  await post(1, {WEB: "failure", GITHUB_RUN_ATTEMPT: 4});
+  assert.doesNotMatch(comments[0].body, /pages.dev/);
+  assert.match(comments[0].body, /Download APK ZIP/);
+  context.runNumber++;
+  context.runId++;
+  await post(1, web);
+  assert.doesNotMatch(comments[0].body, /artifacts/);
+  assert.equal(comments.length, 1);
+});
+
+test("do not reuse links across heads, checked merges or source runs", async () => {
+  for (const change of ["head", "merge", "run"]) {
+    const {comments, context, post, head, current} = fixture();
+    await post(2, { WEB: "success", URL: "https://abc.reactor-lab.pages.dev" });
+    if (change === "head") current.sha = head.sha = "new";
+    if (change === "merge") context.sha = "new";
+    if (change === "run") context.runId++;
+    await post(1, {ANDROID: "failure", GITHUB_RUN_ATTEMPT: 2});
+    assert.doesNotMatch(comments[0].body, /pages.dev/);
+  }
+});
+
+test("a deleted APK does not prevent publishing a retried preview", async () => {
+  const {comments, github, post} = fixture();
+  await post(2, {ANDROID: "success", APK: "42"});
+  github.rest.actions.getArtifact = async () => { throw {status: 404}; };
+  await post(1, {WEB: "success", URL: "https://abc.reactor-lab.pages.dev", GITHUB_RUN_ATTEMPT: 2});
+  assert.match(comments[0].body, /Open preview/);
+  assert.doesNotMatch(comments[0].body, /artifacts/);
 });

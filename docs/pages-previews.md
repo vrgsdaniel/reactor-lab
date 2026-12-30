@@ -24,4 +24,4 @@ A failed build, unit test or local browser check prevents deployment. If upload 
 
 On trusted PRs, GitHub Actions maintains one **Test Reactor Lab** comment. Each push resets both links. The first platform to finish reports independently, then the final update includes both results. Use the build link for logs. The Android download requires GitHub sign-in and expires at the UTC time shown.
 
-Workflow writers queue per PR. A hidden marker orders updates by run number, attempt and phase (pending, first result, final). The bot checks the current PR head again before writing. Run `node --test .github/scripts/testing-comment.test.cjs` to exercise out-of-order results, retries and forks.
+Workflow writers queue per PR. A hidden marker orders updates by run number, attempt and phase (pending, first result, final). A partial retry retains published links only for the same run, PR head and tested merge. The bot rechecks APK availability and checks the current PR head again before writing. Run `node --test .github/scripts/testing-comment.test.cjs` to exercise out-of-order results, retries and forks.

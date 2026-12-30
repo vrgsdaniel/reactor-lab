@@ -12,10 +12,20 @@ module.exports = async function update({ github, context, env = process.env }) {
   // The job lock serializes writes. Compare run, retry and phase in that order
   // because GitHub may schedule a late pending update after a result.
   const rank = [context.runNumber, Number(env.GITHUB_RUN_ATTEMPT), Number(env.PHASE)];
+  const source = [context.runId, pr.head.sha, context.sha].join(":");
+  let url = env.WEB === "success" ? env.URL : "";
+  let apk = env.ANDROID === "success" ? env.APK : "";
   if (previous) {
-    const old = previous.body.slice(marker.length).split(" ")[0].split(".").map(Number);
+    const [order, priorSource, priorUrl, priorApk] = previous.body.slice(marker.length).split(" ");
+    const old = order.split(".").map(Number);
     const difference = rank.map((value, i) => value - old[i]).find(Boolean);
     if (!difference || difference < 0) return;
+    // A partial retry omits the other platform from needs. Explicit failures
+    // and skips must still replace that platform's link.
+    if (source === priorSource && rank[0] === old[0]) {
+      if (!env.WEB && !env.DEPLOY) url = priorUrl;
+      if (!env.ANDROID && !env.PACKAGE && !env.UPGRADE) apk = priorApk;
+    }
   }
 
   const run = `${env.GITHUB_SERVER_URL}/${upstream}/actions/runs/${context.runId}`;
@@ -24,18 +34,30 @@ module.exports = async function update({ github, context, env = process.env }) {
   let android = status(env.ANDROID);
   if (env.PACKAGE === "failure") android = "Build failed";
   else if (env.UPGRADE === "failure") android = "Upgrade test failed";
-  if (env.WEB === "success" && /^https:\/\/[a-z0-9-]+\.reactor-lab\.pages\.dev\/?$/.test(env.URL)) {
-    web = `[Open preview](${env.URL})`;
+  if (!/^https:\/\/[a-z0-9-]+\.reactor-lab\.pages\.dev\/?$/.test(url)) url = "";
+  if (url) {
+    web = `[Open preview](${url})`;
   }
-  if (env.ANDROID === "success" && env.APK) {
-    const { data } = await github.rest.actions.getArtifact({ owner, repo, artifact_id: Number(env.APK) });
-    android = data.expired ? "Expired" :
-      `[Download APK ZIP](${run}/artifacts/${data.id}) · expires ${data.expires_at.replace("T", " ").replace("Z", " UTC")}`;
+  if (!/^\d+$/.test(apk)) apk = "";
+  if (apk) {
+    try {
+      const { data } = await github.rest.actions.getArtifact({ owner, repo, artifact_id: Number(apk) });
+      if (data.expired || data.workflow_run?.id !== context.runId) {
+        android = data.expired ? "Expired" : "Unavailable";
+        apk = "";
+      } else {
+        android = `[Download APK ZIP](${run}/artifacts/${data.id}) · expires ${data.expires_at.replace("T", " ").replace("Z", " UTC")}`;
+      }
+    } catch (error) {
+      if (error.status !== 404) throw error;
+      android = "Unavailable";
+      apk = "";
+    }
   }
   const { data: current } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
   if (current.state !== "open" || current.head.sha !== pr.head.sha) return;
   const body = [
-    `${marker}${rank.join(".")} -->`,
+    `${marker}${rank.join(".")} ${source} ${url} ${apk} -->`,
     "### Test Reactor Lab",
     `PR commit \`${pr.head.sha.slice(0, 12)}\` · tested merge \`${context.sha.slice(0, 12)}\` · [Build ${context.runNumber}](${run}) — ${status(env.CHECK)}`,
     "",
