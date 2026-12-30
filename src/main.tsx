@@ -14,7 +14,8 @@ import { ProfileSettings } from "./settings";
 import { loadPreferences } from "./storage/preferences";
 import { feedback } from "./feedback";
 import { currentPage, pages } from "./navigation";
-import { Onboarding, needsIntroduction } from "./Onboarding";
+import { completeOnboarding, hasCompletedOnboarding } from "./storage/onboarding";
+import { Onboarding } from "./Onboarding";
 import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
@@ -33,7 +34,7 @@ function App() {
   }, []);
   const { t } = useTranslation();
   const [route, setRoute] = useState<(typeof pages)[number] | "intro" | "firstExperiment">(
-    () => needsIntroduction() ? "intro" : currentPage(location.hash),
+    () => !location.hash && !hasCompletedOnboarding() ? "intro" : currentPage(location.hash),
   );
   const page = route === "firstExperiment" ? "lab" : route;
   const about = useRef<HTMLDialogElement>(null);
@@ -49,7 +50,12 @@ function App() {
     document.title = page === "intro" ? t("brand") : t(page) + " · " + t("brand");
   }, [page, t]);
   if (page === "intro") {
-    return <Onboarding onStart={() => setRoute("firstExperiment")} />;
+    return (
+      <Onboarding onStart={() => {
+        completeOnboarding();
+        setRoute("firstExperiment");
+      }} />
+    );
   }
   return (
     <>
@@ -104,7 +110,7 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {page === "home" ? <HomePage /> : <SectionPage key={route} page={page} firstExperiment={route === "firstExperiment"} />}
+        {page === "home" ? <HomePage /> : <SectionPage key={page} page={page} firstExperiment={route === "firstExperiment"} />}
       </main>
     </>
   );

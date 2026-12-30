@@ -25,6 +25,19 @@ test("reduced motion keeps the introduction still until activation", async ({ pa
   await page.reload();
   await expect(start).toBeInViewport();
   await start.click();
-  await expect(page.getByText("Predict", { exact: true })).toBeVisible();
+  await expect(page.getByText(/When rods absorb more neutrons/)).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
+});
+
+test("blocked storage still allows predicting and reselecting Lab", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage blocked", "SecurityError"); },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try Control Rods" }).click();
+  await page.getByRole("button", { name: "It falls" }).click();
+  await page.getByRole("navigation").getByText("Lab").click();
+  await expect(page.getByText("Fission heating · baseline")).toBeVisible();
 });
