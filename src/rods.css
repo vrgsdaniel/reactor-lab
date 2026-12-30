@@ -1,0 +1,45 @@
+.rods {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  max-width: 500px;
+  color: var(--mint);
+}
+.rods button {
+  width: auto;
+  height: auto;
+  min-height: 46px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-weight: 700;
+  scroll-margin-block: 100px;
+}
+.rods button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rods button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #081321;
+}
+.rods .choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.rods figure {
+  background: #10263b;
+  border-radius: 16px;
+  text-align: center;
+  padding: 0 6px 10px;
+  color: white;
+  font-size: 13px;
+}
+.rods svg {
+  max-height: 180px;
+  width: 100%;
+}
+.rods p {
+  font-size: 14px;
+}
