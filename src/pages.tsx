@@ -1,3 +1,4 @@
+import { ControlRods } from "./ControlRods";
 import {
   House,
   BookOpen,
@@ -64,6 +65,7 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
           <div>
             <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
             <p>{t("sections." + page + ".items." + index + ".detail")}</p>
+            {page === "lab" && item.name === "Control Rods" && <ControlRods />}
           </div>
         </article>
       ))}
