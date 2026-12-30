@@ -117,10 +117,18 @@ function App() {
       </dialog>
       <main className="wrap" aria-live="polite">
         {unavailable && <p role="alert">{t("atom:unsaved")}</p>}
-        {progress && (page === "home"
-          ? <HomePage progress={progress} />
-          : <SectionPage key={page} page={page} progress={progress} save={save}
-              inLesson={route === lessonHash} firstExperiment={route === "firstExperiment"} />)}
+        {page === "home" ? (
+          progress && <HomePage progress={progress} />
+        ) : (
+          <SectionPage
+            key={page}
+            page={page}
+            progress={progress}
+            save={save}
+            inLesson={route === lessonHash}
+            firstExperiment={route === "firstExperiment"}
+          />
+        )}
       </main>
     </>
   );

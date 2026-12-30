@@ -115,12 +115,12 @@ export function SectionPage({
   firstExperiment,
 }: {
   page: keyof typeof en.sections;
-  progress: Progress;
+  progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
   inLesson: boolean;
   firstExperiment: boolean;
 }) {
-  const started = inLesson && !!progress.stage;
+  const started = inLesson && !!progress?.stage;
   const wasOpen = useRef(started);
   useEffect(() => {
     if (wasOpen.current && !started) start.current?.focus();
@@ -128,6 +128,7 @@ export function SectionPage({
   }, [started]);
   const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
+  if (page === "learn" && !progress) return null;
   return (
     <section className="inside">
       {page === "learn" && started ? (
@@ -156,7 +157,7 @@ export function SectionPage({
                 {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
                   <BoilingPoint />
                 )}
-                {page === "learn" && index === atomIndex && (
+                {page === "learn" && progress && index === atomIndex && (
                   <>
                     <LessonStatus progress={progress} />
                     <button

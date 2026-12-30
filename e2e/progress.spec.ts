@@ -1,4 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function openPrediction(page: Page) {
+  await page.getByRole("link", { name: "Explore lessons" }).click();
+  await page.getByRole("button", { name: "Start lesson · 5–10 min" }).click();
+  await page.getByRole("button", { name: "Make a prediction" }).click();
+}
 
 test("resume the interrupted comparison from Home and Learn", async ({
   page,
@@ -44,10 +50,8 @@ test("finish after restarting at the challenge and keep credit during review", a
   await page.reload();
   await expect(page.getByText("Not started")).toBeVisible();
   await expect(page.getByText("Available reactors · None yet")).toBeVisible();
+  await openPrediction(page);
   for (const name of [
-    "Explore lessons",
-    "Start lesson · 5–10 min",
-    "Make a prediction",
     "A different element",
     "Add a neutron",
     "Explain the pattern",
@@ -93,13 +97,8 @@ test("continue in memory when IndexedDB is disabled", async ({ page }) => {
   );
   await page.goto("/#home");
   await expect(page.getByRole("alert")).toContainText("this session");
-  for (const name of [
-    "Explore lessons",
-    "Start lesson · 5–10 min",
-    "Make a prediction",
-    "Home",
-    "Resume lesson",
-  ]) {
+  await openPrediction(page);
+  for (const name of ["Home", "Resume lesson"]) {
     await page.getByText(name, { exact: true }).click();
   }
   await expect(
@@ -128,19 +127,45 @@ test("first launch through Control Rods resumes the saved Atom comparison on ret
   ]) {
     await page.getByRole("button", { name, exact: true }).click();
   }
-  await expect(page.getByRole("status")).toContainText("Your prediction matches");
+  await expect(page.getByRole("status")).toContainText(
+    "Your prediction matches",
+  );
   await page.close();
 
   const reopened = await context.newPage();
   await reopened.setViewportSize({ width: 680, height: 320 });
   await reopened.goto("/");
   await expect(reopened.getByText(/Step 3 of 5/)).toBeVisible();
-  await expect(reopened.getByRole("button", { name: "Try Control Rods" })).toHaveCount(0);
+  await expect(
+    reopened.getByRole("button", { name: "Try Control Rods" }),
+  ).toHaveCount(0);
   await reopened.getByRole("link", { name: "Resume lesson" }).press("Enter");
   await expect(reopened).toHaveURL(/#learn\/inside-the-atom$/);
-  await expect(reopened.getByRole("heading", { name: "Compare the nuclei" })).toBeFocused();
-  await expect(reopened.getByRole("heading", { name: "Carbon-13" })).toBeVisible();
-  await expect(reopened.getByRole("status")).toContainText("Your prediction matches");
+  await expect(
+    reopened.getByRole("heading", { name: "Compare the nuclei" }),
+  ).toBeFocused();
+  await expect(
+    reopened.getByRole("heading", { name: "Carbon-13" }),
+  ).toBeVisible();
+  await expect(reopened.getByRole("status")).toContainText(
+    "Your prediction matches",
+  );
   await reopened.getByRole("button", { name: "Remove a neutron" }).click();
   await expect(reopened.getByRole("status")).toContainText("Both nuclei");
+});
+
+test("a pending IndexedDB open does not delay the first experiment", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Simulate a browser that never dispatches success or error.
+    Object.defineProperty(indexedDB, "open", {
+      value: () => new EventTarget(),
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try Control Rods" }).click();
+  await expect(page.getByText(/When rods absorb more neutrons/)).toBeFocused({
+    timeout: 2000,
+  });
 });
