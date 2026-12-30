@@ -47,8 +47,10 @@ are absent, read and execute the linked instructions directly.
 ## Publish only a clean result
 
 Require passing tests, three complete reviews with no outstanding blockers on
-the same H, and a still-clean checkout at H. Push that exact commit to the
-task branch and verify its remote SHA. Open one PR against main unless the
-request limits publication. Include BASE, H, round count, separate verdicts,
+the same H, and a still-clean checkout at H. Before any remote write, honor
+the request's publication limits. For local-only work, stop here and report
+locally. Otherwise push H to the task branch and verify its remote SHA.
+If PR creation is allowed, open one PR against main.
+Include BASE, H, round count, separate verdicts,
 test evidence, decisions and residual risks. Follow the merge policy for
 Cloud and Actions. Leave the PR open for Daniel.
