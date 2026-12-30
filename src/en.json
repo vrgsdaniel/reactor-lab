@@ -1,4 +1,49 @@
 {
+  "controlRods": {
+    "start": "Try Control Rods",
+    "predict": "Predict",
+    "question": "When rods absorb more neutrons, what happens to fission heating?",
+    "choices": {
+      "rise": "It rises",
+      "fall": "It falls",
+      "steady": "It stays steady"
+    },
+    "reset": "Reset",
+    "comparison": "Qualitative comparison · Raised baseline",
+    "position": {
+      "raised": "Raised",
+      "partway": "Partway",
+      "deep": "Deep"
+    },
+    "diagram": "{{position}} rod. Dots show neutrons, rings show absorption and stars show fission.",
+    "legend": "● Neutron　○ Absorption　✦ Fission",
+    "absorption": {
+      "least": "Neutron absorption · least",
+      "more": "Neutron absorption · more",
+      "most": "Neutron absorption · most"
+    },
+    "heating": {
+      "baseline": "Fission heating · baseline",
+      "lower": "Fission heating · lower",
+      "lowest": "Fission heating · lowest"
+    },
+    "free": "Explore freely. Each comparison starts from raised rods.",
+    "first": "Select Partway to compare with raised rods.",
+    "next": "Now select Deep. Watch where the neutrons stop.",
+    "correctPrediction": "You predicted correctly.",
+    "revisit": "Revisit your prediction of “{{prediction}}”.",
+    "explain": "Absorbed neutrons cannot trigger further fissions. With fewer fissions, fission heating falls.",
+    "limits": "Symbols show a pattern. Their counts do not measure power or temperature.",
+    "rodSource": "NRC glossary · Control rod",
+    "challenge": "Final challenge",
+    "prompt": "If the chain reaction stops, does heat production immediately fall to zero?",
+    "yes": "Yes",
+    "no": "No",
+    "correct": "Correct.",
+    "retry": "Think again.",
+    "decay": "Radioactive fission products continue to release decay heat even after the chain reaction stops. This separate source of heat gradually fades.",
+    "decaySource": "NRC glossary · Decay heat"
+  },
   "brand": "Reactor Lab",
   "nav": "Main",
   "home": "Home",
@@ -50,6 +95,7 @@
       "summary": "Preview the questions behind three experiments.",
       "items": [
         {
+          "id": "controlRods",
           "name": "Control Rods",
           "detail": "How do control rods affect a fission chain reaction?"
         },

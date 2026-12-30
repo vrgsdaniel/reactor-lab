@@ -65,7 +65,7 @@ export function SectionPage({ page }: { page: keyof typeof en.sections }) {
           <div>
             <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
             <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-            {page === "lab" && item.name === "Control Rods" && <ControlRods />}
+            {page === "lab" && "id" in item && item.id === "controlRods" && <ControlRods />}
           </div>
         </article>
       ))}

@@ -1,19 +1,23 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { observe, type Position } from "./rods";
 import "./rods.css";
 
-const positions = { raised: "Raised", partway: "Partway", deep: "Deep" };
+const positions: Position[] = ["raised", "partway", "deep"];
+const predictions = ["rise", "fall", "steady"] as const;
+const glossary = "https://www.nrc.gov/education-regulatory-research/glossary/";
+function useRodText() {
+  return useTranslation(undefined, { keyPrefix: "controlRods" }).t;
+}
 
 function Illustration({ position }: { position: Position }) {
+  const t = useRodText();
   const depth = { raised: 22, partway: 74, deep: 105 }[position];
   return (
     <svg
       viewBox="0 0 260 128"
       role="img"
-      aria-label={
-        positions[position] +
-        " rod. Dots show neutrons, rings show absorption and stars show fission."
-      }
+      aria-label={t("diagram", { position: t("position." + position) })}
     >
       <rect x="116" y="0" width="28" height={depth} rx="7" fill="#53e2cb" />
       {[38, 64, 90, 111].map((y, i) => {
@@ -46,13 +50,14 @@ function Illustration({ position }: { position: Position }) {
 }
 
 export function ControlRods() {
+  const t = useRodText();
   const [open, setOpen] = useState(false);
-  const [prediction, setPrediction] = useState("");
+  const [prediction, setPrediction] = useState<(typeof predictions)[number]>();
   const [position, setPosition] = useState<Position>("raised");
   const [free, setFree] = useState(false);
-  const [answer, setAnswer] = useState<boolean>();
+  const [answer, setAnswer] = useState<"yes" | "no">();
   function reset() {
-    setPrediction("");
+    setPrediction(undefined);
     setPosition("raised");
     setFree(false);
     setAnswer(undefined);
@@ -61,42 +66,34 @@ export function ControlRods() {
   return (
     <div className="rods">
       {!open ? (
-        <button onClick={() => setOpen(true)}>Try Control Rods</button>
+        <button onClick={() => setOpen(true)}>{t("start")}</button>
       ) : !prediction ? (
         <>
-          <small>Predict</small>
-          <strong>
-            When rods absorb more neutrons, what happens to fission heating?
-          </strong>
+          <small>{t("predict")}</small>
+          <strong>{t("question")}</strong>
           <div className="choices">
-            {["It rises", "It falls", "It stays steady"].map((choice) => (
+            {predictions.map((choice) => (
               <button key={choice} onClick={() => setPrediction(choice)}>
-                {choice}
+                {t("choices." + choice)}
               </button>
             ))}
           </div>
         </>
       ) : (
         <>
-          <button onClick={reset}>Reset</button>
-          <small>Qualitative comparison · Raised baseline</small>
+          <button onClick={reset}>{t("reset")}</button>
+          <small>{t("comparison")}</small>
           <figure>
             <Illustration position={position} />
-            <figcaption>● Neutron　○ Absorption　✦ Fission</figcaption>
+            <figcaption>{t("legend")}</figcaption>
           </figure>
-          <strong>Neutron absorption · {result.absorption}</strong>
+          <strong>{t("absorption." + result.absorption)}</strong>
           <strong style={{ color: "#ff977e" }}>
-            Fission heating · {result.heating}
+            {t("heating." + result.heating)}
           </strong>
-          <p>
-            {free
-              ? "Explore freely. Each comparison starts from raised rods."
-              : position === "raised"
-                ? "Select Partway to compare with raised rods."
-                : "Now select Deep. Watch where the neutrons stop."}
-          </p>
+          <p>{t(free ? "free" : position === "raised" ? "first" : "next")}</p>
           <div className="choices">
-            {(Object.keys(positions) as Position[]).map((key) => (
+            {positions.map((key) => (
               <button
                 key={key}
                 aria-pressed={position === key}
@@ -106,49 +103,55 @@ export function ControlRods() {
                   if (key === "deep") setFree(true);
                 }}
               >
-                {positions[key]}
+                {t("position." + key)}
               </button>
             ))}
           </div>
           {(free || position !== "raised") && (
             <p>
-              {prediction === "It falls"
-                ? "You predicted correctly."
-                : "Revisit your prediction: " + prediction + "."}{" "}
-              Absorbed neutrons cannot trigger further fissions. With fewer
-              fissions, fission heating falls.
+              {prediction === "fall"
+                ? t("correctPrediction")
+                : t("revisit", { prediction: t("choices." + prediction) })}{" "}
+              {t("explain")}
             </p>
           )}
           <p>
-            Symbols show a pattern. Their counts do not measure power or
-            temperature.
+            {t("limits")}{" "}
+            <a
+              className="underline"
+              href={glossary + "control-rod"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("rodSource")}
+            </a>
           </p>
           {free && (
             <>
-              <small>Final challenge</small>
-              <strong>
-                If the chain reaction stops, does heat production immediately
-                fall to zero?
-              </strong>
+              <small>{t("challenge")}</small>
+              <strong>{t("prompt")}</strong>
               <div className="choices">
-                <button
-                  aria-pressed={answer === false}
-                  onClick={() => setAnswer(false)}
-                >
-                  Yes
-                </button>
-                <button
-                  aria-pressed={answer === true}
-                  onClick={() => setAnswer(true)}
-                >
-                  No
-                </button>
+                {(["yes", "no"] as const).map((id) => (
+                  <button
+                    key={id}
+                    aria-pressed={answer === id}
+                    onClick={() => setAnswer(id)}
+                  >
+                    {t(id)}
+                  </button>
+                ))}
               </div>
-              {answer !== undefined && (
+              {answer && (
                 <p>
-                  {answer ? "Correct." : "Think again."} Radioactive fission
-                  products continue to release decay heat even after the chain
-                  reaction stops. This separate source of heat gradually fades.
+                  {t(answer === "no" ? "correct" : "retry")} {t("decay")}{" "}
+                  <a
+                    className="underline"
+                    href={glossary + "decay-heat"}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("decaySource")}
+                  </a>
                 </p>
               )}
             </>

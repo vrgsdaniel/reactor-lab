@@ -11,8 +11,13 @@ test("predict and compare from raised rods", async ({ page }) => {
   await expect(page.getByText("Fission heating · baseline")).toBeVisible();
   await expect(button("Deep")).toBeDisabled();
   const diagram = page.getByRole("img", { name: /rod\./ });
+  await expect(
+    page.getByRole("link", { name: "NRC glossary · Control rod" }),
+  ).toBeVisible();
+  await expect(page.getByText("Neutron absorption · least")).toBeVisible();
   const raised = await diagram.screenshot();
   await button("Partway").click();
+  await expect(page.getByText("Neutron absorption · more")).toBeVisible();
   const partway = await diagram.screenshot();
   expect(partway.equals(raised)).toBe(false);
   await expect(
@@ -52,6 +57,9 @@ for (const [width, height] of [
     await expect(page.getByText("Fission heating · baseline")).toBeVisible();
     await click("Deep");
     await click("Yes");
+    await expect(
+      page.getByRole("link", { name: "NRC glossary · Decay heat" }),
+    ).toBeVisible();
     await expect(page.getByText(/Think again/)).toBeVisible();
     await click("No");
     await expect(page.getByText(/Correct.*decay heat/)).toBeVisible();
