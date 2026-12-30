@@ -26,6 +26,8 @@ test("reduced motion keeps the introduction still until activation", async ({ pa
   await expect(start).toBeInViewport();
   await start.click();
   await expect(page.getByText(/When rods absorb more neutrons/)).toBeVisible();
+  const choice = page.getByRole("button", { name: "It falls" });
+  await expect(choice).toBeInViewport({ ratio: 1 });
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(8, 19, 33)");
 });
 

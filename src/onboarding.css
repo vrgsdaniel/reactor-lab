@@ -38,6 +38,7 @@
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
+  .station { mask-image: linear-gradient(90deg, transparent 20%, #0002 57%, black 80%); }
   .opening { width: 50%; }
   .opening h1 { font-size: 30px; }
 }

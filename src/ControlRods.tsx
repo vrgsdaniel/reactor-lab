@@ -54,7 +54,10 @@ export function ControlRods({ startOpen }: { startOpen: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const question = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (startOpen) question.current?.focus();
+    if (startOpen) {
+      question.current?.focus();
+      question.current?.scrollIntoView({ block: "center" });
+    }
   }, [startOpen]);
   const [prediction, setPrediction] = useState<(typeof predictions)[number]>();
   const [position, setPosition] = useState<Position>("raised");
