@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { carbon } from "./model";
 import lesson from "./en.json";
@@ -46,6 +46,7 @@ export function AtomLesson({
   const guess = lesson.predictions.findIndex((p) => p.id === progress.guess);
   const answer = lesson.answers.findIndex((a) => a.id === progress.answer);
   const passed = lesson.answers[answer]?.correct;
+  const [finishing, setFinishing] = useState(false);
   const comparison = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function revealComparison() {
@@ -171,6 +172,7 @@ export function AtomLesson({
             {lesson.answers.map((option, index) => (
               <button
                 key={option.id}
+                disabled={finishing}
                 aria-pressed={answer === index}
                 onClick={() => save({ ...progress, answer: option.id })}
               >
@@ -185,9 +187,11 @@ export function AtomLesson({
       )}
       <button
         className={passed ? "cta" : ""}
-        onClick={async () => {
-          if (passed) await save({ completed: true });
-          onExit();
+        disabled={finishing}
+        onClick={() => {
+          if (!passed) return onExit();
+          setFinishing(true);
+          void save({ completed: true });
         }}
       >
         {t(passed ? "finish" : "exit")}

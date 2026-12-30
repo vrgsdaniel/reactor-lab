@@ -44,14 +44,17 @@ export function useLessonProgress() {
       try {
         await table.db.transaction("rw", table, async () => {
           const saved = await table.get(lessonId);
-          // A stale tab must never revoke earned credit.
-          await table.put(
-            {
-              ...next,
-              completed: next.completed || saved?.completed === true,
-            },
-            lessonId,
-          );
+          // Once finished, only an explicit review may open a new checkpoint.
+          // Ignore actions queued by the previous attempt or a stale tab.
+          if (saved?.completed && !next.completed) return;
+          if (
+            saved?.completed &&
+            !saved.stage &&
+            next.stage &&
+            next.stage !== "discovery"
+          )
+            return;
+          await table.put(next, lessonId);
         });
         return;
       } catch {

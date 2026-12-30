@@ -169,3 +169,92 @@ test("a pending IndexedDB open does not delay the first experiment", async ({
     timeout: 2000,
   });
 });
+
+// Hold the write lock until the learner has taken a second action. Leave the
+// checkpoint untouched and check the result only through the rendered app.
+async function finishUnderContention(page: Page, otherTab?: Page) {
+  await page.goto("/#home");
+  await openPrediction(page);
+  for (const name of [
+    "A different element",
+    "Add a neutron",
+    "Explain the pattern",
+    "Try a new pair",
+    "8 protons, 10 neutrons",
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  const finish = page.getByRole("button", { name: "Finish lesson" });
+  await expect(finish).toBeEnabled();
+  if (otherTab) {
+    await otherTab.goto(page.url());
+    await expect(otherTab.getByText("Finish lesson")).toBeVisible();
+  }
+  const release = await page.evaluateHandle(
+    () =>
+      new Promise<() => void>((resolve, reject) => {
+        const request = indexedDB.open("reactor-lab");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("lessons", "readwrite");
+          const store = tx.objectStore("lessons");
+          let held = true;
+          tx.oncomplete = () => db.close();
+          tx.onabort = () => reject(tx.error);
+          function keepAlive() {
+            if (held) store.count().onsuccess = keepAlive;
+          }
+          store.count().onsuccess = () => {
+            keepAlive();
+            resolve(() => {
+              held = false;
+            });
+          };
+        };
+      }),
+  );
+  await finish.click();
+  return () => release.evaluate((unlock) => unlock());
+}
+
+test("slow finish respects navigation to Home", async ({ page }) => {
+  const release = await finishUnderContention(page);
+  await page.getByRole("navigation").getByText("Home").click();
+  await expect(page.getByText(/Step 5 of 5/)).toBeVisible();
+  await release();
+  await expect(page.getByText("Lesson complete")).toBeVisible();
+  await expect(page).toHaveURL(/#home$/);
+  await page.reload();
+  await expect(page.getByText("Lesson complete")).toBeVisible();
+});
+
+test("slow finish locks the challenge until credit is committed", async ({
+  page,
+}) => {
+  const release = await finishUnderContention(page);
+  const wrong = page.getByRole("button", { name: "7 protons, 9 neutrons" });
+  // A normal Playwright click would wait for the button to become enabled.
+  await wrong.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(wrong).toBeDisabled();
+  await expect(page.getByText("Finish lesson")).toBeDisabled();
+  await release();
+  await expect(page.getByText("Lesson complete")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Review lesson")).toBeVisible();
+  await expect(page.getByText(/Step 5 of 5/)).toHaveCount(0);
+});
+
+test("slow finish rejects a stale answer queued in another tab", async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  const release = await finishUnderContention(page, other);
+  await other.getByRole("button", { name: "7 protons, 9 neutrons" }).click();
+  await release();
+  await expect(page.getByText("Review lesson")).toBeVisible();
+  await other.goto("/#home");
+  await expect(other.getByText("Lesson complete")).toBeVisible();
+  await expect(other.getByText("Resume lesson")).toHaveCount(0);
+});

@@ -123,7 +123,11 @@ export function SectionPage({
   const started = inLesson && !!progress?.stage;
   const wasOpen = useRef(started);
   useEffect(() => {
-    if (wasOpen.current && !started) start.current?.focus();
+    if (wasOpen.current && !started) {
+      // Only leave the lesson if its checkpoint cleared while still on this route.
+      if (location.hash === lessonHash) location.hash = "learn";
+      start.current?.focus();
+    }
     wasOpen.current = started;
   }, [started]);
   const start = useRef<HTMLButtonElement>(null);
