@@ -8,11 +8,15 @@ const saturationC = {
 };
 
 export type PressureKPa = keyof typeof saturationC;
+export const pressures = (
+  Object.keys(saturationC).map(Number) as PressureKPa[]
+).sort((a, b) => a - b);
 
 export function compareWater(initialC: number, pressure: PressureKPa) {
   const boilingC = saturationC[pressure];
   return {
     boilingC,
-    relation: initialC > boilingC ? "above" : initialC < boilingC ? "below" : "at",
+    relation:
+      initialC > boilingC ? "above" : initialC < boilingC ? "below" : "at",
   } as const;
 }

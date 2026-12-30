@@ -20,7 +20,9 @@ test("predict, explore and repeat Boiling Point", async ({ page }) => {
   await expect(lab).not.toContainText("Correct");
 });
 
-test("exploration retains the selected conditions through rotation", async ({ page }) => {
+test("exploration retains the selected conditions through rotation", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#lab");
   await page.getByText("Open Boiling Point").click();
@@ -32,10 +34,18 @@ test("exploration retains the selected conditions through rotation", async ({ pa
   await expect(lab).toContainText("70 °C is below the boiling point at 50 kPa");
   await lab.getByLabel("Absolute pressure").selectOption("200");
   await slider.press("End");
-  await expect(lab).toContainText("130 °C is above the boiling point at 200 kPa");
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(lab).toContainText(
+    "130 °C is above the boiling point at 200 kPa",
+  );
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320);
   await page.setViewportSize({ width: 640, height: 320 });
-  await expect(lab).toContainText("130 °C is above the boiling point at 200 kPa");
+  await expect(lab).toContainText(
+    "130 °C is above the boiling point at 200 kPa",
+  );
   await lab.getByText("Reset").click();
-  await expect(lab).toContainText("90 °C is below the boiling point at 101.325 kPa");
+  await expect(lab).toContainText(
+    "90 °C is below the boiling point at 101.325 kPa",
+  );
 });

@@ -12,8 +12,11 @@
   padding: 16px;
   max-width: 32rem;
 }
-.water p { margin: 0; }
-.water button, .water select {
+.water p {
+  margin: 0;
+}
+.water button,
+.water select {
   width: auto;
   min-height: 44px;
   height: auto;
@@ -22,8 +25,11 @@
   border: 1px solid #577893;
   border-radius: 12px;
 }
-.water button:hover { border-color: var(--mint); }
-.water select, .water input {
+.water button:hover {
+  border-color: var(--mint);
+}
+.water select,
+.water input {
   display: block;
   width: 100%;
   accent-color: var(--mint);
@@ -38,5 +44,9 @@
   height: 12px;
   border-radius: inherit;
 }
-.water input { margin-top: 8px; }
-.water :is(button, select, input, figure) { scroll-margin-bottom: 90px; }
+.water input {
+  margin-top: 8px;
+}
+.water :is(button, select, input, figure) {
+  scroll-margin-bottom: 90px;
+}
