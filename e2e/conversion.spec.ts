@@ -17,6 +17,7 @@ test("account for heat and work backward offline", async ({
   await use("Start From Heat to Electricity");
   await use("Make a prediction");
   await use("It rises");
+  await expect(page.getByText(/You predicted/)).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Trace 100 joules" }),
   ).toBeFocused();
@@ -26,12 +27,15 @@ test("account for heat and work backward offline", async ({
   await use("40%");
   await expect(page.getByText(/40 J electrical.*60 J rejected/)).toBeVisible();
   await page.setViewportSize({ width: 640, height: 320 });
+  await expect(button("Explain the split")).toBeEnabled();
   await use("Explain the split");
   await use("Try the challenge");
   await use("100 J");
   await expect(page.getByRole("status")).toContainText("Try again");
   await expect(button("Finish lesson")).toBeDisabled();
   await use("200 J");
+  await expect(page.getByRole("status")).toContainText("100 J ÷ 0.50 = 200 J");
+  await expect(button("Finish lesson")).toBeEnabled();
   await use("Finish lesson");
   await page.getByRole("navigation").getByText("Lab").click();
   await page.getByText("Open Energy Conversion").click();
