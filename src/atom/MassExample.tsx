@@ -1,13 +1,8 @@
 import { scaleLinear } from "d3-scale";
-import katex from "katex";
+import { Equation } from "../Equation";
 import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { carbon } from "./model";
-
-function Equation({ expression }: { expression: string }) {
-  const __html = katex.renderToString(expression, { output: "mathml" });
-  return <span className="text-xl" dangerouslySetInnerHTML={{ __html }} />;
-}
 
 const x = scaleLinear([0, 14], [30, 240]);
 

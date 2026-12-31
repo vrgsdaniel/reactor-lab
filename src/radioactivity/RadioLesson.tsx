@@ -1,9 +1,14 @@
+import { scaleLinear } from "d3-scale";
+import { Equation } from "../Equation";
 import "./experiment.css";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stages } from "../atom/progress";
 import { decay } from "./model";
 import type { RadioProgress } from "./progress";
+
+const x = scaleLinear([0, 2], [166, 286]);
+const y = scaleLinear([0, 100], [111, 11]);
 
 type Save = (next: RadioProgress) => Promise<void>;
 const trial = () => ({
@@ -57,25 +62,21 @@ function Experiment({
             <g fill="currentColor" fontSize="13">
               {[0, 25, 50, 100].map((percent) => (
                 <g key={percent}>
-                  <text x="155" y={116 - percent} textAnchor="end">
+                  <text x="155" y={y(percent) + 5} textAnchor="end">
                     {percent}
                   </text>
-                  <path d={`M160 ${111 - percent}h132`} stroke="#506379" />
+                  <path d={`M160 ${y(percent)}h132`} stroke="#506379" />
                 </g>
               ))}
-              <path
-                d={`M${166 + time * 60} 5V111`}
-                stroke="#ff977e"
-                strokeWidth="3"
-              />
+              <path d={`M${x(time)} 5V111`} stroke="#ff977e" strokeWidth="3" />
               {[0, 1, 2].map((step) => (
-                <g key={step} transform={`translate(${166 + step * 60} 0)`}>
+                <g key={step} transform={`translate(${x(step)} 0)`}>
                   <text y="129" textAnchor="middle">
                     {step}
                   </text>
                   {step <= time && (
                     <path
-                      transform={`translate(0 ${111 - decay(step, draws).expected * 100})`}
+                      transform={`translate(0 ${y(decay(step, draws).expected * 100)})`}
                       d="M0 -6L6 0L0 6L-6 0Z"
                     />
                   )}
@@ -215,7 +216,7 @@ export function RadioLesson({
         <>
           <p>{t("intuition")}</p>
           <strong>
-            {t("equation")} · F = (½)<sup>n</sup>
+            {t("equation")} · <Equation expression="F = (\frac{1}{2})^n" />
           </strong>
           <details>
             <summary>{t("symbols")}</summary>

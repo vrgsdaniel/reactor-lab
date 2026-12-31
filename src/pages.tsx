@@ -124,6 +124,35 @@ const atomIndex = en.sections.learn.items.findIndex(
 
 const atomName = "translation:sections.learn.items." + atomIndex + ".name";
 
+function LessonStart({
+  ref,
+  progress,
+  save,
+  hash,
+  namespace,
+}: {
+  ref: React.Ref<HTMLButtonElement>;
+  progress: Progress;
+  save: (next: Progress) => Promise<void>;
+  hash: string;
+  namespace: "atom" | "radioactivity";
+}) {
+  const { t } = useTranslation(namespace);
+  return (
+    <button
+      className="cta lesson-start"
+      ref={ref}
+      onClick={() => {
+        if (!progress.stage)
+          save({ completed: progress.completed, stage: "discovery" });
+        location.hash = hash;
+      }}
+    >
+      {t(progress.stage ? "resume" : progress.completed ? "review" : "start")}
+    </button>
+  );
+}
+
 export function SectionPage({
   page,
   progress,
@@ -205,51 +234,25 @@ export function SectionPage({
                         })}
                       </p>
                     )}
-                    <button
-                      className="cta lesson-start"
+                    <LessonStart
                       ref={radioStart}
-                      onClick={() => {
-                        if (!radio.progress?.stage)
-                          radio.save({
-                            completed: !!radio.progress?.completed,
-                            stage: "discovery",
-                          });
-                        location.hash = radioHash;
-                      }}
-                    >
-                      {t(
-                        radio.progress.stage
-                          ? "radioactivity:resume"
-                          : radio.progress.completed
-                            ? "radioactivity:review"
-                            : "radioactivity:start",
-                      )}
-                    </button>
+                      progress={radio.progress}
+                      save={radio.save}
+                      hash={radioHash}
+                      namespace="radioactivity"
+                    />
                   </>
                 )}
                 {page === "learn" && progress && index === atomIndex && (
                   <>
                     <LessonStatus progress={progress} />
-                    <button
-                      className="cta lesson-start"
+                    <LessonStart
                       ref={start}
-                      onClick={() => {
-                        if (!progress.stage)
-                          save({
-                            completed: progress.completed,
-                            stage: "discovery",
-                          });
-                        location.hash = lessonHash;
-                      }}
-                    >
-                      {t(
-                        progress.stage
-                          ? "atom:resume"
-                          : progress.completed
-                            ? "atom:review"
-                            : "atom:start",
-                      )}
-                    </button>
+                      progress={progress}
+                      save={save}
+                      hash={lessonHash}
+                      namespace="atom"
+                    />
                   </>
                 )}
               </div>
