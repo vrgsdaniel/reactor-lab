@@ -1,23 +1,26 @@
 import Dexie, { liveQuery, type Table } from "dexie";
 import { useEffect, useState } from "react";
-import { lessonId, restore, type Progress } from "../atom/progress";
+import { type Progress } from "../atom/progress";
 
-export function useLessonProgress() {
-  const [progress, setProgress] = useState<Progress>();
-  const [table, setTable] = useState<Table<Progress, string>>();
+export function useLessonProgress<T extends Progress>(
+  lessonId: string,
+  restore: (saved?: T) => T,
+) {
+  const [progress, setProgress] = useState<T>();
+  const [table, setTable] = useState<Table<T, string>>();
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (unavailable) return;
     function fallback() {
       setUnavailable(true);
-      setProgress((current) => current ?? { completed: false });
+      setProgress((current) => current ?? restore());
     }
     try {
       if (!window.indexedDB) return fallback();
       const db = new Dexie("reactor-lab");
       db.version(1).stores({ lessons: "" });
-      const lessons = db.table<Progress, string>("lessons");
+      const lessons = db.table<T, string>("lessons");
       setTable(lessons);
       // A blocked database open must not leave the app waiting indefinitely.
       const timeout = window.setTimeout(fallback, 5000);
@@ -37,9 +40,9 @@ export function useLessonProgress() {
     } catch {
       fallback();
     }
-  }, [unavailable]);
+  }, [unavailable, lessonId, restore]);
 
-  async function save(next: Progress) {
+  async function save(next: T) {
     if (table && !unavailable) {
       try {
         await table.db.transaction("rw", table, async () => {

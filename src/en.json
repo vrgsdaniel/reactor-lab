@@ -80,6 +80,7 @@
           "detail": "How can you tell two isotopes of an element apart?"
         },
         {
+          "id": "radioactivity",
           "name": "Radioactivity",
           "detail": "What does half-life tell us about a sample?"
         },

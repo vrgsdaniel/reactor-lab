@@ -1,3 +1,5 @@
+import radioactivity from "./radioactivity/en.json";
+import { radioHash, radioId, restoreRadio } from "./radioactivity/progress";
 import { reading } from "./atom/reading";
 import atom from "./atom/en.json";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +16,7 @@ import { ProfileSettings } from "./settings";
 import { loadPreferences } from "./storage/preferences";
 import { feedback } from "./feedback";
 import { useLessonProgress } from "./storage/progress";
-import { lessonHash } from "./atom/progress";
+import { lessonHash, lessonId, restore } from "./atom/progress";
 import { currentPage, pages } from "./navigation";
 import { completeOnboarding, hasCompletedOnboarding } from "./storage/onboarding";
 import { Onboarding } from "./Onboarding";
@@ -22,7 +24,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, water, atom: { ...atom, reading } } } });
+  .init({ lng: "en", resources: { en: { translation: en, water, radioactivity, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
@@ -35,13 +37,14 @@ function App() {
     buildInfo?.then(setInfo).catch(console.error);
   }, []);
   const { t } = useTranslation();
-  const { progress, save, unavailable } = useLessonProgress();
+  const { progress, save, unavailable } = useLessonProgress(lessonId, restore);
+  const radio = useLessonProgress(radioId, restoreRadio);
   const [route, setRoute] = useState(() =>
     !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
   const page = route === "intro" ? "intro"
     : route === "firstExperiment" ? "lab"
-    : route === lessonHash ? "learn"
+    : route === lessonHash || route === radioHash ? "learn"
     : currentPage(route);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -116,16 +119,17 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {unavailable && <p role="alert">{t("atom:unsaved")}</p>}
+        {(unavailable || radio.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
         {page === "home" ? (
-          progress && <HomePage progress={progress} />
+          progress && <HomePage progress={progress} radio={radio.progress} />
         ) : (
           <SectionPage
             key={page}
             page={page}
             progress={progress}
             save={save}
-            inLesson={route === lessonHash}
+            lessonRoute={route}
+            radio={radio}
             firstExperiment={route === "firstExperiment"}
           />
         )}
