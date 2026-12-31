@@ -1,3 +1,5 @@
+import energy from "./energy/en.json";
+import { energyHash, energyId, restoreEnergy } from "./energy/progress";
 import radioactivity from "./radioactivity/en.json";
 import { radioHash, radioId, restoreRadio } from "./radioactivity/progress";
 import { reading } from "./atom/reading";
@@ -24,7 +26,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, water, radioactivity, atom: { ...atom, reading } } } });
+  .init({ lng: "en", resources: { en: { translation: en, water, radioactivity, energy, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
@@ -39,12 +41,13 @@ function App() {
   const { t } = useTranslation();
   const { progress, save, unavailable } = useLessonProgress(lessonId, restore);
   const radio = useLessonProgress(radioId, restoreRadio);
+  const binding = useLessonProgress(energyId, restoreEnergy);
   const [route, setRoute] = useState(() =>
     !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
   const page = route === "intro" ? "intro"
     : route === "firstExperiment" ? "lab"
-    : route === lessonHash || route === radioHash ? "learn"
+    : route === lessonHash || route === radioHash || route === energyHash ? "learn"
     : currentPage(route);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -119,9 +122,9 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {(unavailable || radio.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
+        {(unavailable || radio.unavailable || binding.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
         {page === "home" ? (
-          progress && <HomePage progress={progress} radio={radio.progress} />
+          progress && <HomePage progress={progress} radio={radio.progress} energy={binding.progress} />
         ) : (
           <SectionPage
             key={page}
@@ -130,6 +133,7 @@ function App() {
             save={save}
             lessonRoute={route}
             radio={radio}
+            energy={binding}
             firstExperiment={route === "firstExperiment"}
           />
         )}
