@@ -8,6 +8,45 @@ import { answers, predictions, type EnergyProgress } from "./progress";
 
 const massWidth = scaleLinear([0, separateMass], [0, 100]);
 
+function MassChart({ boundMass }: { boundMass: number }) {
+  const { t } = useTranslation("energy");
+  return (
+    <figure className="nucleus px-4">
+      <figcaption>{t("scale")}</figcaption>
+      <div className="mt-3">{t("free", { mass: separateMass })}</div>
+      <div className="h-3 rounded bg-[var(--mint)]" />
+      <div className="mt-3">{t("bound", { mass: boundMass })}</div>
+      <div className="rounded border border-dashed border-current">
+        <div
+          className="h-3 rounded bg-[#ff977e]"
+          style={{ width: massWidth(boundMass) + "%" }}
+        />
+      </div>
+    </figure>
+  );
+}
+
+function WorkedExample() {
+  const { t } = useTranslation("energy");
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>{t("derive")}</summary>
+      {open && (
+        <>
+          <p>{t("limits")}</p>
+          <MassChart boundMass={8} />
+          <div className="derivation mt-4">
+            <span>{t("subtract")}</span>
+            <span>{t("gap")}</span>
+            <span>{t("calculate")}</span>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+
 export function EnergyLesson({
   progress,
   save,
@@ -70,18 +109,7 @@ export function EnergyLesson({
       {stage === "experiment" && (
         <>
           <p>{t("limits")}</p>
-          <figure className="nucleus px-4">
-            <figcaption>{t("scale")}</figcaption>
-            <div className="mt-3">{t("free", { mass: separateMass })}</div>
-            <div className="h-3 rounded bg-[var(--mint)]" />
-            <div className="mt-3">{t("bound", { mass: boundMass })}</div>
-            <div className="rounded border border-dashed border-current">
-              <div
-                className="h-3 rounded bg-[#ff977e]"
-                style={{ width: massWidth(boundMass) + "%" }}
-              />
-            </div>
-          </figure>
+          <MassChart boundMass={boundMass} />
           <button onClick={() => save({ ...progress, doubled: !doubled })}>
             {t(doubled ? "reset" : "double")}
           </button>
@@ -113,13 +141,7 @@ export function EnergyLesson({
               <p>{t(symbol)}</p>
             </details>
           ))}
-          <details>
-            <summary>{t("derive")}</summary>
-            <p>{t("limits")}</p>
-            <p>{t("subtract")}</p>
-            <p>{t("gap")}</p>
-            <p>{t("calculate")}</p>
-          </details>
+          <WorkedExample />
           <button
             className="cta"
             onClick={() => save({ completed, stage: "challenge" })}

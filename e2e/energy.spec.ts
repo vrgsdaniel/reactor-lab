@@ -30,6 +30,7 @@ test("compare binding energies and apply the relation offline", async ({
     page.getByText(/Speed of light in vacuum, rounded/),
   ).toBeVisible();
   await page.getByText("Work through the numbers").click();
+  await expect(page.getByRole("figure")).toContainText("Bound · 8");
   await expect(page.getByText(/1.8 × 10⁻¹¹ J/)).toBeVisible();
   await button("Try a new example").click();
   await button("18 pJ").press("Enter");
