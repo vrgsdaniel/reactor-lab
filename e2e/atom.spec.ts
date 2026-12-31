@@ -141,3 +141,49 @@ test("Profile and About preserve an open lesson and its exit", async ({
     page.getByRole("switch", { name: "Sound effects" }),
   ).toBeChecked();
 });
+
+test("inspect carbon counts and compare the equation with the graph", async ({
+  page,
+}) => {
+  await page.goto("/#home");
+  await page.getByRole("link", { name: "Explore lessons" }).click();
+  for (const name of [
+    "Start lesson · 5–10 min",
+    "Make a prediction",
+    "Carbon with a larger mass number",
+    "Add a neutron",
+    "Explain the pattern",
+  ])
+    await page.getByRole("button", { name, exact: true }).click();
+
+  await page.context().setOffline(true);
+  await page.getByText("Explore the equation").press("Enter");
+  for (const [symbol, meaning] of [
+    ["A", "protons and neutrons"],
+    ["Z", "protons only"],
+    ["N", "neutrons only"],
+  ]) {
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: symbol, exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("status")).toContainText(meaning);
+    await expect(page.getByRole("status")).toContainText("unitless");
+  }
+  const graph = page.getByRole("img", { name: /Mass number/ });
+  await expect(graph).toHaveAccessibleName(/N = 7, A = 13/);
+  const massBar = graph.locator("g").filter({ hasText: /^A/ });
+  await expect(massBar).toHaveText("A13");
+  const width = async () =>
+    (await massBar.locator("rect").boundingBox())!.width;
+  const before = await width();
+  await page.getByRole("button", { name: "6 neutrons" }).click();
+  await expect(page.locator("math").last()).toHaveText(/A=6\+6=12/);
+  await expect(graph).toHaveAccessibleName(/N = 6, A = 12/);
+  await expect(massBar).toHaveText("A12");
+  expect((await width()) / before).toBeCloseTo(12 / 13);
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBe(true);
+});

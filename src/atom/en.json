@@ -18,6 +18,16 @@
   "predict": "Make a prediction",
   "explain": "Explain the pattern",
   "try": "Try a new pair",
+  "explore": "Explore the equation",
+  "inspect": "Select a symbol to see what it counts. [1]",
+  "symbols": {
+    "A": "Mass number · protons and neutrons (unitless count)",
+    "Z": "Atomic number · protons only (unitless count)",
+    "N": "Neutron number · neutrons only (unitless count)"
+  },
+  "fixed": "Keep carbon’s six protons fixed. Choose the neutron count for one nucleus. Electrons don’t contribute to the mass number. [1, 2]",
+  "axis": "Particles per nucleus (count)",
+  "counts": "Mass number A, protons Z and neutrons N · Z = {{protons}}, N = {{neutrons}}, A = {{mass}}",
   "backwards": "Working backwards",
   "solution": "Check your calculation",
   "carbon": "Carbon-{{mass}}",

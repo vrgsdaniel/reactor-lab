@@ -1,3 +1,4 @@
+import { MassExample } from "./MassExample";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { carbon } from "./model";
@@ -150,6 +151,7 @@ export function AtomLesson({
       )}
       {stage === "explanation" && (
         <>
+          <MassExample initial={added ? 7 : 6} />
           <details>
             <summary>{t("backwards")}</summary>
             <Reading name="backwards" />

@@ -124,3 +124,23 @@ button.cta:hover {
 .lesson-progress::-webkit-progress-value {
   background: var(--mint);
 }
+
+.derivation {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .derivation > span {
+    animation: reveal-step 180ms both;
+  }
+  .derivation > span:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .derivation > span:last-child {
+    animation-delay: 300ms;
+  }
+}
+@keyframes reveal-step {
+  from { opacity: 0; transform: translateY(4px); }
+}
