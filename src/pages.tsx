@@ -234,8 +234,16 @@ export function SectionPage({
   useEffect(() => {
     if (wasOpen.current && !started) {
       // Only leave the lesson if its checkpoint cleared while still on this route.
-      if (location.hash === wasOpen.current.route) location.hash = "learn";
-      wasOpen.current.start.current?.focus();
+      if (location.hash === wasOpen.current.route) {
+        location.hash = "learn";
+        // Keep the target until the hashchange handler has reset scrolling.
+        return;
+      }
+      if (lessonRoute === "#learn") {
+        const button = wasOpen.current.start.current;
+        button?.focus({ preventScroll: true });
+        button?.scrollIntoView({ block: "center" });
+      }
     }
     wasOpen.current = started
       ? { route: lessonRoute, start: current.start }

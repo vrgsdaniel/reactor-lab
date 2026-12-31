@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stages, type Progress } from "../atom/progress";
-import { visitHash } from "./progress";
+import en from "../en.json";
+import { fissionId, visitHash } from "./progress";
 
+const index = en.sections.learn.items.findIndex((item) => item.id === fissionId);
 const glossary = "https://www.nrc.gov/education-regulatory-research/glossary/";
 
 export function FissionLesson({
@@ -41,7 +43,7 @@ export function FissionLesson({
         {t("atom:step", {
           step: stages.indexOf(stage) + 1,
           total: stages.length,
-          name: t("translation:sections.learn.items.3.name"),
+          name: t("translation:sections.learn.items." + index + ".name"),
         })}
       </small>
       <h1 ref={title} tabIndex={-1}>

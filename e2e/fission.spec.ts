@@ -45,7 +45,13 @@ test("return from Control Rods and reconsider a prediction offline", async ({
   await expect(page.getByRole("status")).toContainText("Correct");
   await activate("Finish lesson");
   await context.setOffline(false);
-  await expect(button("Review Splitting the Atom")).toBeVisible();
+  await expect(page).toHaveURL(/#learn$/);
+  const review = button("Review Splitting the Atom");
+  await expect(review).toBeFocused();
+  await expect(review).toBeInViewport({ ratio: 1 });
+  const box = await review.boundingBox();
+  const bar = await page.getByRole("navigation").boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y);
   await page.reload();
   await expect(button("Review Splitting the Atom")).toBeVisible();
 });
