@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stages, type Progress as BaseProgress } from "../atom/progress";
-import { balance } from "./balance";
+import { balance, checkInput } from "./balance";
 
 export const conversionId = "from-heat-to-electricity";
 export const conversionHash = "#learn/" + conversionId;
@@ -92,6 +92,7 @@ function Guided({ progress, save, lab = false }: Lesson & { lab?: boolean }) {
   const title = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
   const Heading = lab ? "h4" : "h1";
+  const result = answer ? checkInput(Number(answer)) : undefined;
   useEffect(() => {
     if (lab && !title.current?.closest("details")?.open) return;
     title.current?.focus({ preventScroll: true });
@@ -174,15 +175,15 @@ function Guided({ progress, save, lab = false }: Lesson & { lab?: boolean }) {
             </button>
           ))}
           <p ref={feedback} role="status">
-            {answer &&
-              (answer === "200"
+            {result &&
+              (result.correct
                 ? t("right")
-                : t("wrong", { input: answer, output: Number(answer) / 2 }))}
+                : t("wrong", { input: answer, output: result.output }))}
           </p>
           {!lab && (
             <button
               className="cta"
-              disabled={answer !== "200"}
+              disabled={!result?.correct}
               onClick={() => save({ completed: true })}
             >
               {t("atom:finish")}
