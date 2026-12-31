@@ -170,7 +170,7 @@ export function AtomLesson({
       )}
       {stage === "challenge" && (
         <>
-          <div className="isotope-choices">
+          <div className="lesson-choices">
             {lesson.answers.map((option, index) => (
               <button
                 key={option.id}

@@ -85,6 +85,7 @@
           "detail": "What does half-life tell us about a sample?"
         },
         {
+          "id": "binding-energy",
           "name": "Where Energy Comes From",
           "detail": "How are mass and binding energy related?"
         },

@@ -1,3 +1,5 @@
+import { EnergyLesson } from "./energy/EnergyLesson";
+import { energyHash, energyId, type EnergyProgress } from "./energy/progress";
 import { RadioLesson } from "./radioactivity/RadioLesson";
 import {
   radioHash,
@@ -51,9 +53,11 @@ function LessonStatus({ progress }: { progress: Progress }) {
 export function HomePage({
   progress,
   radio,
+  energy,
 }: {
   progress: Progress;
   radio?: RadioProgress;
+  energy?: Progress;
 }) {
   const { t } = useTranslation();
   return (
@@ -98,6 +102,11 @@ export function HomePage({
           {t("radioactivity:resume")}
         </a>
       )}
+      {energy?.stage && (
+        <a className="cta" href={energyHash}>
+          {t("energy:resume")}
+        </a>
+      )}
       <h2>{t("explore")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map((key) => {
@@ -135,21 +144,37 @@ function LessonStart({
   progress: Progress;
   save: (next: Progress) => Promise<void>;
   hash: string;
-  namespace: "atom" | "radioactivity";
+  namespace: "atom" | "radioactivity" | "energy";
 }) {
   const { t } = useTranslation(namespace);
   return (
-    <button
-      className="cta lesson-start"
-      ref={ref}
-      onClick={() => {
-        if (!progress.stage)
-          save({ completed: progress.completed, stage: "discovery" });
-        location.hash = hash;
-      }}
-    >
-      {t(progress.stage ? "resume" : progress.completed ? "review" : "start")}
-    </button>
+    <>
+      {namespace !== "atom" && (
+        <>
+          {progress.completed && <strong>{t("complete")}</strong>}
+          {progress.stage && (
+            <p>
+              {t("atom:step", {
+                step: stages.indexOf(progress.stage) + 1,
+                total: stages.length,
+                name: t(progress.stage),
+              })}
+            </p>
+          )}
+        </>
+      )}
+      <button
+        className="cta lesson-start"
+        ref={ref}
+        onClick={() => {
+          if (!progress.stage)
+            save({ completed: progress.completed, stage: "discovery" });
+          location.hash = hash;
+        }}
+      >
+        {t(progress.stage ? "resume" : progress.completed ? "review" : "start")}
+      </button>
+    </>
   );
 }
 
@@ -159,35 +184,51 @@ export function SectionPage({
   save,
   lessonRoute,
   radio,
+  energy,
   firstExperiment,
 }: {
   page: keyof typeof en.sections;
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
   lessonRoute: string;
+  energy: {
+    progress?: EnergyProgress;
+    save: (next: EnergyProgress) => Promise<void>;
+  };
   radio: {
     progress?: RadioProgress;
     save: (next: RadioProgress) => Promise<void>;
   };
   firstExperiment: boolean;
 }) {
+  const start = useRef<HTMLButtonElement>(null);
   const isRadio = lessonRoute === radioHash;
-  const started = isRadio
-    ? !!radio.progress?.stage
-    : lessonRoute === lessonHash && !!progress?.stage;
+  const isEnergy = lessonRoute === energyHash;
+  const energyStart = useRef<HTMLButtonElement>(null);
+  const started = isEnergy
+    ? !!energy.progress?.stage
+    : isRadio
+      ? !!radio.progress?.stage
+      : lessonRoute === lessonHash && !!progress?.stage;
   const wasOpen = useRef(started ? lessonRoute : "");
   const radioStart = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (wasOpen.current && !started) {
       // Only leave the lesson if its checkpoint cleared while still on this route.
       if (location.hash === wasOpen.current) location.hash = "learn";
-      (wasOpen.current === radioHash ? radioStart : start).current?.focus();
+      (wasOpen.current === energyHash
+        ? energyStart
+        : wasOpen.current === radioHash
+          ? radioStart
+          : start
+      ).current?.focus();
     }
     wasOpen.current = started ? lessonRoute : "";
   }, [started, lessonRoute]);
-  const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
   if (page === "learn" && !progress) return null;
+  if (isEnergy && started && energy.progress)
+    return <EnergyLesson progress={energy.progress} save={energy.save} />;
   if (isRadio && started && radio.progress)
     return <RadioLesson progress={radio.progress} save={radio.save} />;
   return (
@@ -220,28 +261,23 @@ export function SectionPage({
                 {page === "lab" &&
                   "activity" in item &&
                   item.activity === "boiling-point" && <BoilingPoint />}
+                {"id" in item && item.id === energyId && energy.progress && (
+                  <LessonStart
+                    ref={energyStart}
+                    progress={energy.progress}
+                    save={energy.save}
+                    hash={energyHash}
+                    namespace="energy"
+                  />
+                )}
                 {"id" in item && item.id === radioId && radio.progress && (
-                  <>
-                    {radio.progress.completed && (
-                      <strong>{t("radioactivity:complete")}</strong>
-                    )}
-                    {radio.progress.stage && (
-                      <p>
-                        {t("atom:step", {
-                          step: stages.indexOf(radio.progress.stage) + 1,
-                          total: stages.length,
-                          name: t("radioactivity:" + radio.progress.stage),
-                        })}
-                      </p>
-                    )}
-                    <LessonStart
-                      ref={radioStart}
-                      progress={radio.progress}
-                      save={radio.save}
-                      hash={radioHash}
-                      namespace="radioactivity"
-                    />
-                  </>
+                  <LessonStart
+                    ref={radioStart}
+                    progress={radio.progress}
+                    save={radio.save}
+                    hash={radioHash}
+                    namespace="radioactivity"
+                  />
                 )}
                 {page === "learn" && progress && index === atomIndex && (
                   <>
