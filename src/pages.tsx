@@ -1,3 +1,9 @@
+import { RadioLesson } from "./radioactivity/RadioLesson";
+import {
+  radioHash,
+  radioId,
+  type RadioProgress,
+} from "./radioactivity/progress";
 import { BoilingPoint } from "./BoilingPoint";
 import { useEffect, useRef } from "react";
 import { lessonHash, lessonId, stages, type Progress } from "./atom/progress";
@@ -42,7 +48,13 @@ function LessonStatus({ progress }: { progress: Progress }) {
   );
 }
 
-export function HomePage({ progress }: { progress: Progress }) {
+export function HomePage({
+  progress,
+  radio,
+}: {
+  progress: Progress;
+  radio?: RadioProgress;
+}) {
   const { t } = useTranslation();
   return (
     <>
@@ -81,6 +93,11 @@ export function HomePage({ progress }: { progress: Progress }) {
         )}
         <p>{t("atom:reactors")}</p>
       </div>
+      {radio?.stage && (
+        <a className="cta" href={radioHash}>
+          {t("radioactivity:resume")}
+        </a>
+      )}
       <h2>{t("explore")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map((key) => {
@@ -111,31 +128,42 @@ export function SectionPage({
   page,
   progress,
   save,
-  inLesson,
+  lessonRoute,
+  radio,
   firstExperiment,
 }: {
   page: keyof typeof en.sections;
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
-  inLesson: boolean;
+  lessonRoute: string;
+  radio: {
+    progress?: RadioProgress;
+    save: (next: RadioProgress) => Promise<void>;
+  };
   firstExperiment: boolean;
 }) {
-  const started = inLesson && !!progress?.stage;
-  const wasOpen = useRef(started);
+  const isRadio = lessonRoute === radioHash;
+  const started = isRadio
+    ? !!radio.progress?.stage
+    : lessonRoute === lessonHash && !!progress?.stage;
+  const wasOpen = useRef(started ? lessonRoute : "");
+  const radioStart = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (wasOpen.current && !started) {
       // Only leave the lesson if its checkpoint cleared while still on this route.
-      if (location.hash === lessonHash) location.hash = "learn";
-      start.current?.focus();
+      if (location.hash === wasOpen.current) location.hash = "learn";
+      (wasOpen.current === radioHash ? radioStart : start).current?.focus();
     }
-    wasOpen.current = started;
-  }, [started]);
+    wasOpen.current = started ? lessonRoute : "";
+  }, [started, lessonRoute]);
   const start = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
   if (page === "learn" && !progress) return null;
+  if (isRadio && started && radio.progress)
+    return <RadioLesson progress={radio.progress} save={radio.save} />;
   return (
     <section className="inside">
-      {page === "learn" && started ? (
+      {page === "learn" && progress && started ? (
         <AtomLesson
           name={t(atomName)}
           progress={progress}
@@ -155,11 +183,49 @@ export function SectionPage({
               <div>
                 <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
                 <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-                {page === "lab" && "id" in item && item.id === "controlRods" && (
-                  <ControlRods startOpen={firstExperiment} />
-                )}
-                {page === "lab" && "activity" in item && item.activity === "boiling-point" && (
-                  <BoilingPoint />
+                {page === "lab" &&
+                  "id" in item &&
+                  item.id === "controlRods" && (
+                    <ControlRods startOpen={firstExperiment} />
+                  )}
+                {page === "lab" &&
+                  "activity" in item &&
+                  item.activity === "boiling-point" && <BoilingPoint />}
+                {"id" in item && item.id === radioId && radio.progress && (
+                  <>
+                    {radio.progress.completed && (
+                      <strong>{t("radioactivity:complete")}</strong>
+                    )}
+                    {radio.progress.stage && (
+                      <p>
+                        {t("atom:step", {
+                          step: stages.indexOf(radio.progress.stage) + 1,
+                          total: stages.length,
+                          name: t("radioactivity:" + radio.progress.stage),
+                        })}
+                      </p>
+                    )}
+                    <button
+                      className="cta lesson-start"
+                      ref={radioStart}
+                      onClick={() => {
+                        if (!radio.progress?.stage)
+                          radio.save({
+                            completed: !!radio.progress?.completed,
+                            stage: "discovery",
+                          });
+                        location.hash = radioHash;
+                      }}
+                    >
+                      {t(
+                        radio.progress.stage
+                          ? "radioactivity:resume"
+                          : radio.progress.completed
+                            ? "radioactivity:review"
+                            : "radioactivity:start",
+                      )}
+                    </button>
+                  </>
                 )}
                 {page === "learn" && progress && index === atomIndex && (
                   <>
