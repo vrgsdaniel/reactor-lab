@@ -1,3 +1,5 @@
+import conversion from "./conversion/en.json";
+import { conversionHash, conversionId, restoreConversion } from "./conversion/Conversion";
 import fission from "./fission/en.json";
 import { fissionHash, fissionId, restoreFission, visitHash } from "./fission/progress";
 import energy from "./energy/en.json";
@@ -28,7 +30,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, water, fission, radioactivity, energy, atom: { ...atom, reading } } } });
+  .init({ lng: "en", resources: { en: { translation: en, water, conversion, fission, radioactivity, energy, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
@@ -44,13 +46,14 @@ function App() {
   const { progress, save, unavailable } = useLessonProgress(lessonId, restore);
   const radio = useLessonProgress(radioId, restoreRadio);
   const splitting = useLessonProgress(fissionId, restoreFission);
+  const heat = useLessonProgress(conversionId, restoreConversion);
   const binding = useLessonProgress(energyId, restoreEnergy);
   const [route, setRoute] = useState(() =>
     !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
   const page = route === "intro" ? "intro"
     : route === "firstExperiment" || route === visitHash ? "lab"
-    : route === lessonHash || route === radioHash || route === energyHash || route === fissionHash ? "learn"
+    : route === lessonHash || route === radioHash || route === energyHash || route === conversionHash || route === fissionHash ? "learn"
     : currentPage(route);
   const about = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -125,9 +128,9 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {(unavailable || radio.unavailable || binding.unavailable || splitting.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
+        {(unavailable || radio.unavailable || binding.unavailable || heat.unavailable || splitting.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
         {page === "home" ? (
-          progress && <HomePage progress={progress} radio={radio.progress} energy={binding.progress} fission={splitting.progress} />
+          progress && <HomePage progress={progress} radio={radio.progress} energy={binding.progress} conversion={heat.progress} fission={splitting.progress} />
         ) : (
           <SectionPage
             key={page}
@@ -138,6 +141,7 @@ function App() {
             radio={radio}
             energy={binding}
             fission={splitting}
+            conversion={heat}
             firstExperiment={route === "firstExperiment"}
           />
         )}

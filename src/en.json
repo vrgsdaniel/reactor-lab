@@ -95,6 +95,7 @@
           "detail": "What keeps a fission chain reaction going?"
         },
         {
+          "id": "from-heat-to-electricity",
           "name": "From Heat to Electricity",
           "detail": "How does heat become electricity?"
         },
@@ -118,6 +119,7 @@
           "detail": "How does pressure change the temperature at which water boils?"
         },
         {
+          "activity": "conversion",
           "name": "Energy Conversion",
           "detail": "Where does the energy go when only part of the heat becomes electricity?"
         }
