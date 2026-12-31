@@ -144,7 +144,9 @@ test("Profile and About preserve an open lesson and its exit", async ({
 
 test("inspect carbon counts and compare the equation with the graph", async ({
   page,
-}) => {
+}, testInfo) => {
+  if (testInfo.project.name === "phone")
+    await page.setViewportSize({ width: 680, height: 320 });
   await page.goto("/#home");
   await page.getByRole("link", { name: "Explore lessons" }).click();
   for (const name of [
@@ -170,6 +172,14 @@ test("inspect carbon counts and compare the equation with the graph", async ({
     await page.keyboard.press("Space");
     await expect(page.getByRole("status")).toContainText(meaning);
     await expect(page.getByRole("status")).toContainText("unitless");
+    if (testInfo.project.name === "phone")
+      await expect
+        .poll(async () => {
+          const definition = await page.getByRole("status").boundingBox();
+          const nav = await page.getByRole("navigation").boundingBox();
+          return definition!.y + definition!.height <= nav!.y;
+        })
+        .toBe(true);
   }
   const graph = page.getByRole("img", { name: /Mass number/ });
   await expect(graph).toHaveAccessibleName(/N = 7, A = 13/);

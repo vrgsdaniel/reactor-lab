@@ -1,6 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import katex from "katex";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { carbon } from "./model";
 
@@ -15,6 +15,10 @@ export function MassExample({ initial }: { initial: 6 | 7 }) {
   const { t } = useTranslation("atom");
   const [symbol, select] = useState("A");
   const [neutrons, choose] = useState(initial);
+  const definition = useRef<HTMLParagraphElement>(null);
+  function revealDefinition() {
+    definition.current?.scrollIntoView({ block: "nearest" });
+  }
   const counts = carbon(neutrons);
   const { protons, mass } = counts;
   const values = { A: mass, Z: protons, N: neutrons };
@@ -30,14 +34,21 @@ export function MassExample({ initial }: { initial: 6 | 7 }) {
               <button
                 aria-label={key}
                 aria-pressed={symbol === key}
-                onClick={() => select(key)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible"))
+                    revealDefinition();
+                }}
+                onClick={() => {
+                  select(key);
+                  requestAnimationFrame(revealDefinition);
+                }}
               >
                 <Equation expression={key} />
               </button>
             </Fragment>
           ))}
         </div>
-        <p role="status">
+        <p ref={definition} role="status">
           {symbol} · {t("symbols." + symbol)}
         </p>
         <p>{t("fixed")}</p>
