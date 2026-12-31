@@ -1,3 +1,5 @@
+import { FissionLesson } from "./fission/FissionLesson";
+import { fissionHash, fissionId, visitHash } from "./fission/progress";
 import { EnergyLesson } from "./energy/EnergyLesson";
 import { energyHash, energyId, type EnergyProgress } from "./energy/progress";
 import { RadioLesson } from "./radioactivity/RadioLesson";
@@ -54,10 +56,12 @@ export function HomePage({
   progress,
   radio,
   energy,
+  fission,
 }: {
   progress: Progress;
   radio?: RadioProgress;
   energy?: Progress;
+  fission?: Progress;
 }) {
   const { t } = useTranslation();
   return (
@@ -107,6 +111,11 @@ export function HomePage({
           {t("energy:resume")}
         </a>
       )}
+      {fission?.stage && (
+        <a className="cta" href={fissionHash}>
+          {t("fission:resume")}
+        </a>
+      )}
       <h2>{t("explore")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map((key) => {
@@ -144,7 +153,7 @@ function LessonStart({
   progress: Progress;
   save: (next: Progress) => Promise<void>;
   hash: string;
-  namespace: "atom" | "radioactivity" | "energy";
+  namespace: "atom" | "radioactivity" | "energy" | "fission";
 }) {
   const { t } = useTranslation(namespace);
   return (
@@ -185,12 +194,17 @@ export function SectionPage({
   lessonRoute,
   radio,
   energy,
+  fission,
   firstExperiment,
 }: {
   page: keyof typeof en.sections;
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
   lessonRoute: string;
+  fission: {
+    progress?: Progress;
+    save: (next: Progress) => Promise<void>;
+  };
   energy: {
     progress?: EnergyProgress;
     save: (next: EnergyProgress) => Promise<void>;
@@ -205,28 +219,40 @@ export function SectionPage({
   const isRadio = lessonRoute === radioHash;
   const isEnergy = lessonRoute === energyHash;
   const energyStart = useRef<HTMLButtonElement>(null);
-  const started = isEnergy
-    ? !!energy.progress?.stage
-    : isRadio
-      ? !!radio.progress?.stage
-      : lessonRoute === lessonHash && !!progress?.stage;
-  const wasOpen = useRef(started ? lessonRoute : "");
+  const isFission = lessonRoute === fissionHash;
+  const fissionStart = useRef<HTMLButtonElement>(null);
   const radioStart = useRef<HTMLButtonElement>(null);
+  const lessons = {
+    [lessonHash]: { progress, start },
+    [radioHash]: { progress: radio.progress, start: radioStart },
+    [energyHash]: { progress: energy.progress, start: energyStart },
+    [fissionHash]: { progress: fission.progress, start: fissionStart },
+  };
+  const current = lessons[lessonRoute];
+  const started = !!current?.progress?.stage;
+  const wasOpen = useRef<{ route: string; start: typeof start } | null>(null);
   useEffect(() => {
     if (wasOpen.current && !started) {
       // Only leave the lesson if its checkpoint cleared while still on this route.
-      if (location.hash === wasOpen.current) location.hash = "learn";
-      (wasOpen.current === energyHash
-        ? energyStart
-        : wasOpen.current === radioHash
-          ? radioStart
-          : start
-      ).current?.focus();
+      if (location.hash === wasOpen.current.route) {
+        location.hash = "learn";
+        // Keep the target until the hashchange handler has reset scrolling.
+        return;
+      }
+      if (lessonRoute === "#learn") {
+        const button = wasOpen.current.start.current;
+        button?.focus({ preventScroll: true });
+        button?.scrollIntoView({ block: "center" });
+      }
     }
-    wasOpen.current = started ? lessonRoute : "";
-  }, [started, lessonRoute]);
+    wasOpen.current = started
+      ? { route: lessonRoute, start: current.start }
+      : null;
+  }, [started, lessonRoute, current?.start]);
   const { t } = useTranslation();
   if (page === "learn" && !progress) return null;
+  if (isFission && started && fission.progress)
+    return <FissionLesson progress={fission.progress} save={fission.save} />;
   if (isEnergy && started && energy.progress)
     return <EnergyLesson progress={energy.progress} save={energy.save} />;
   if (isRadio && started && radio.progress)
@@ -256,11 +282,32 @@ export function SectionPage({
                 {page === "lab" &&
                   "id" in item &&
                   item.id === "controlRods" && (
-                    <ControlRods startOpen={firstExperiment} />
+                    <>
+                      <ControlRods
+                        startOpen={firstExperiment || lessonRoute === visitHash}
+                      />
+                      {lessonRoute === visitHash && (
+                        <button
+                          className="cta lesson-start"
+                          onClick={() => (location.hash = fissionHash)}
+                        >
+                          {t("fission:return")}
+                        </button>
+                      )}
+                    </>
                   )}
                 {page === "lab" &&
                   "activity" in item &&
                   item.activity === "boiling-point" && <BoilingPoint />}
+                {"id" in item && item.id === fissionId && fission.progress && (
+                  <LessonStart
+                    ref={fissionStart}
+                    progress={fission.progress}
+                    save={fission.save}
+                    hash={fissionHash}
+                    namespace="fission"
+                  />
+                )}
                 {"id" in item && item.id === energyId && energy.progress && (
                   <LessonStart
                     ref={energyStart}
