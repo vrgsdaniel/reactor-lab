@@ -112,8 +112,15 @@ function App() {
         focus: document.activeElement,
       };
     }
-    function navigate() {
+    function navigate(event: HashChangeEvent) {
+      // A topic click and Return can queue two events before either runs.
+      // Only the latest destination may move the viewport.
+      if (event.newURL !== location.href) return;
       const next = location.hash;
+      if (next === route && !libraryRoute) {
+        position.current = null;
+        return;
+      }
       if ((inLesson || libraryRoute) && currentPage(next) === "library") {
         rememberLesson();
         setLibraryRoute(next);

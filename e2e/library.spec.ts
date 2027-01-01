@@ -57,6 +57,29 @@ test("return to an open derivation after browsing or going back", async ({
     await expect(page.getByText(/13 − 6 = 7/)).toBeVisible();
 
     if (width === 320) {
+      // Return before the browser dispatches the pending topic hashchange.
+      await cite.press("Enter");
+      await page.getByText("Browse all references").click();
+      const percentage = page.getByRole("link", {
+        name: "Percentage",
+        exact: true,
+      });
+      const back = page.getByRole("link", { name: "Return to lesson" });
+      await percentage.evaluate(
+        (topic, link) => {
+          if (!(
+            topic instanceof HTMLAnchorElement &&
+            link instanceof HTMLAnchorElement
+          ))
+            throw new Error("Expected two reference links");
+          topic.click();
+          link.click();
+        },
+        await back.elementHandle(),
+      );
+      await expect(cite).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+
       await cite.press("Enter");
       const heading = page.getByRole("heading", { name: "Mass number" });
       await expect(heading).toBeFocused();
@@ -157,4 +180,21 @@ test("Home describes and opens the Library", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Glossary and equations" }),
   ).toBeVisible();
+});
+
+test("Library typesets fractions, percentage and a negative exponent after reload", async ({
+  page,
+}) => {
+  await page.goto("/#library");
+  await page.reload();
+  const equations = page.getByRole("math");
+  await expect(equations).toHaveCount(4);
+  await expect(equations.locator("mfrac")).toHaveCount(5);
+  const percent = equations.filter({ hasText: "25%" });
+  await expect(percent.locator("mo")).toHaveText(["=", "÷", "="]);
+  await expect(percent.locator("mfrac mn")).toHaveText(["1", "4"]);
+  await expect(equations.locator("mo").filter({ hasText: "×" })).toHaveCount(2);
+  await expect(equations.locator("msup").filter({ hasText: "10" })).toHaveText(
+    "10−2",
+  );
 });
