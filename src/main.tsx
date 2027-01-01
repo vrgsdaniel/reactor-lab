@@ -101,25 +101,36 @@ function App() {
     }
   }, [libraryRoute]);
   useEffect(() => {
+    // History traversal can restore the destination scroll between popstate
+    // and hashchange. Capture the lesson before the browser moves it.
+    function rememberLesson() {
+      if (!inLesson || libraryRoute || currentPage(location.hash) !== "library") return;
+      position.current ??= {
+        y: window.scrollY,
+        width: innerWidth,
+        height: innerHeight,
+        focus: document.activeElement,
+      };
+    }
     function navigate() {
       const next = location.hash;
       if ((inLesson || libraryRoute) && currentPage(next) === "library") {
-        position.current ??= {
-          y: window.scrollY,
-          width: innerWidth,
-          height: innerHeight,
-          focus: document.activeElement,
-        };
+        rememberLesson();
         setLibraryRoute(next);
       } else {
         if (next !== route) position.current = null;
         setLibraryRoute(undefined);
         setRoute(next);
+        if (next === route && libraryRoute) return;
       }
       window.scrollTo(0, 0);
     }
+    window.addEventListener("popstate", rememberLesson);
     window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
+    return () => {
+      window.removeEventListener("popstate", rememberLesson);
+      window.removeEventListener("hashchange", navigate);
+    };
   }, [inLesson, libraryRoute, route]);
   useEffect(() => {
     document.title = active === "intro" ? t("brand") : t(active) + " · " + t("brand");

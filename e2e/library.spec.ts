@@ -41,6 +41,7 @@ test("return to an open derivation after browsing or going back", async ({
     const cite = page.getByRole("link", { name: /Library · Mass number/ });
     await cite.evaluate((node) => node.scrollIntoView({ block: "center" }));
     const y = await page.evaluate(() => scrollY);
+    expect(y).toBeGreaterThan(0);
     if (info.project.name === "phone") await cite.tap();
     else await cite.press("Enter");
     await expect(
@@ -54,6 +55,20 @@ test("return to an open derivation after browsing or going back", async ({
     await expect(cite).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(y);
     await expect(page.getByText(/13 − 6 = 7/)).toBeVisible();
+
+    if (width === 320) {
+      await cite.press("Enter");
+      const heading = page.getByRole("heading", { name: "Mass number" });
+      await expect(heading).toBeFocused();
+      await page.goBack();
+      await expect(cite).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+      await page.goForward();
+      await expect(heading).toBeFocused();
+      await page.getByText("Return to lesson").press("Enter");
+      await expect(cite).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+    }
   }
   await page.setViewportSize({ width: 360, height: 800 });
   const link = page.getByRole("link", { name: /Library · Mass number/ });
@@ -133,3 +148,13 @@ for (const [credit, name, term, url] of [
     ).toBeVisible();
   });
 }
+
+test("Home describes and opens the Library", async ({ page }) => {
+  await page.goto("/#home");
+  const card = page.getByRole("main").getByRole("link", { name: /Library/ });
+  await expect(card).toContainText("Look up terms, equations and sources.");
+  await card.click();
+  await expect(
+    page.getByRole("heading", { name: "Glossary and equations" }),
+  ).toBeVisible();
+});

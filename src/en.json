@@ -88,6 +88,9 @@
   "start": "Explore lessons",
   "explore": "Explore Reactor Lab",
   "sections": {
+    "library": {
+      "summary": "Look up terms, equations and sources."
+    },
     "learn": {
       "summary": "Follow the journey from atoms to electricity.",
       "items": [
