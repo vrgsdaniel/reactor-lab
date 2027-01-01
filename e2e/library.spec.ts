@@ -13,7 +13,7 @@ test("follow a glossary entry to its equation and bibliography offline", async (
   await expect(
     page.getByRole("heading", { name: "Mass number" }),
   ).toBeFocused();
-  await expect(page.getByText("A = Z + N")).toBeVisible();
+  await expect(page.getByRole("math")).toContainText("A=Z+N");
   await expect(page.getByRole("link", { name: /IUPAC/ })).toHaveAttribute(
     "href",
     "https://goldbook.iupac.org/terms/view/M03726",
@@ -55,6 +55,18 @@ test("return to an open derivation after browsing or going back", async ({
     expect(await page.evaluate(() => scrollY)).toBe(y);
     await expect(page.getByText(/13 − 6 = 7/)).toBeVisible();
   }
+  await page.setViewportSize({ width: 360, height: 800 });
+  const link = page.getByRole("link", { name: /Library · Mass number/ });
+  await link.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await link.press("Enter");
+  await expect(page.getByText("Return to lesson")).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 320 });
+  await page.getByText("Return to lesson").press("Enter");
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport({ ratio: 1 });
+  const box = await link.boundingBox();
+  const nav = await page.getByRole("navigation").boundingBox();
+  expect(box!.y + box!.height).toBeLessThan(nav!.y);
 });
 
 test("unknown reference offers a safe route to the index", async ({ page }) => {
@@ -88,7 +100,7 @@ test("the Library tab pauses the lesson and preserves placement", async ({
   ).toBeVisible();
   await expect(page.getByText("Expected · 100%")).toBeVisible();
   await page.getByRole("link", { name: /Library · Exponent/ }).click();
-  await expect(page.getByText("(½)² = ½ × ½ = ¼")).toBeVisible();
+  await expect(page.getByRole("math")).toContainText("12×12=14");
   await page.getByText("Learn", { exact: true }).click();
   await expect(page.getByText(/^1 XP/)).toBeVisible();
 });

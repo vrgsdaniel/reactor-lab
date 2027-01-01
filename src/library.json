@@ -1,34 +1,45 @@
 {
-  "mass-number": {
-    "term": "Mass number",
-    "definition": "Count every proton and neutron in one nucleus. Each symbol in the lesson diagram contributes one to this total, regardless of charge.",
-    "equation": "A = Z + N",
-    "example": "A is the total, Z counts protons and N counts neutrons. These are counts without units. For example, 6 protons and 6 neutrons give A = 12.",
-    "source": "IUPAC Gold Book · Mass number (M03726)",
-    "url": "https://goldbook.iupac.org/terms/view/M03726"
-  },
-  "exponents": {
-    "term": "Exponent",
-    "definition": "A positive whole-number exponent tells you how many copies of the base to multiply together.",
-    "equation": "(½)² = ½ × ½ = ¼",
-    "example": "On the lesson graph, two successive halvings leave one quarter of the starting amount. These fractions have no units.",
-    "source": "Math Is Fun · Exponents",
-    "url": "https://www.mathsisfun.com/exponent.html"
-  },
-  "percent": {
-    "term": "Percentage",
-    "definition": "A percentage expresses a share of a whole in hundredths. The full length of a percentage bar represents 100%.",
-    "equation": "25% = 25 ÷ 100 = ¼",
-    "example": "Shade one of four equal sections of a strip. The shaded part covers 25% of the strip, whatever its length.",
-    "source": "Math Is Fun · Introduction to Percents",
-    "url": "https://www.mathsisfun.com/percentage.html"
-  },
-  "scientific-notation": {
-    "term": "Scientific notation",
-    "definition": "Write a positive quantity as a number from 1 up to but excluding 10, multiplied by a power of ten.",
-    "equation": "3 × 10⁻² m = 0.03 m",
-    "example": "A power of −2 shifts the decimal point two places left. Both lengths are in metres (m).",
-    "source": "Math Is Fun · Scientific Notation",
-    "url": "https://www.mathsisfun.com/numbers/scientific-notation.html"
+  "citation": "Library · {{term}} and source",
+  "series": "Foundations · Library",
+  "back": "Return to lesson",
+  "sources": "Bibliography",
+  "online": "{{source}} (online, opens separately)",
+  "browse": "Browse all references",
+  "missing": "Reference unavailable. Choose a topic below.",
+  "heading": "Glossary and equations",
+  "intro": "Each entry includes a worked example and a bibliography. Only the external readings need internet access.",
+  "entries": {
+    "mass-number": {
+      "term": "Mass number",
+      "definition": "Count every proton and neutron in one nucleus. Each symbol in the lesson diagram contributes one to this total, regardless of charge.",
+      "equation": "A = Z + N",
+      "example": "A is the total, Z counts protons and N counts neutrons. These are counts without units. For example, 6 protons and 6 neutrons give A = 12.",
+      "source": "IUPAC Gold Book · Mass number (M03726)",
+      "url": "https://goldbook.iupac.org/terms/view/M03726"
+    },
+    "exponents": {
+      "term": "Exponent",
+      "definition": "A positive whole-number exponent tells you how many copies of the base to multiply together.",
+      "equation": "(\\tfrac12)^2 = \\tfrac12 \\times \\tfrac12 = \\tfrac14",
+      "example": "On the lesson graph, two successive halvings leave one quarter of the starting amount. These fractions have no units.",
+      "source": "Math Is Fun · Exponents",
+      "url": "https://www.mathsisfun.com/exponent.html"
+    },
+    "percent": {
+      "term": "Percentage",
+      "definition": "A percentage expresses a share of a whole in hundredths. The full length of a percentage bar represents 100%.",
+      "equation": "25\\% = 25 \\div 100 = \\tfrac14",
+      "example": "Shade one of four equal sections of a strip. The shaded part covers 25% of the strip, whatever its length.",
+      "source": "Math Is Fun · Introduction to Percents",
+      "url": "https://www.mathsisfun.com/percentage.html"
+    },
+    "scientific-notation": {
+      "term": "Scientific notation",
+      "definition": "Write a positive quantity as a number from 1 up to but excluding 10, multiplied by a power of ten.",
+      "equation": "3 \\times 10^{-2}\\,\\mathrm{m} = 0.03\\,\\mathrm{m}",
+      "example": "A power of −2 shifts the decimal point two places left. Both lengths are in metres (m).",
+      "source": "Math Is Fun · Scientific Notation",
+      "url": "https://www.mathsisfun.com/numbers/scientific-notation.html"
+    }
   }
 }

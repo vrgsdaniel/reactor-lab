@@ -1,3 +1,4 @@
+import library from "./library.json";
 import { Library } from "./Library";
 import conversion from "./conversion/en.json";
 import { conversionHash, conversionId, restoreConversion } from "./conversion/Conversion";
@@ -32,7 +33,7 @@ import { HomePage, SectionPage, icons } from "./pages";
 
 i18n
   .use(initReactI18next)
-  .init({ lng: "en", resources: { en: { translation: en, water, conversion, fission, radioactivity, energy, atom: { ...atom, reading } } } });
+  .init({ lng: "en", resources: { en: { translation: en, library, water, conversion, fission, radioactivity, energy, atom: { ...atom, reading } } } });
 type BuildInfo = { dev: boolean; build: number; commit: string };
 const buildInfo = Capacitor.getPlatform() === "android"
   ? registerPlugin<{ get(): Promise<BuildInfo> }>("BuildInfo").get()
@@ -84,23 +85,31 @@ function App() {
     : currentPage(route);
   // Keep the lesson mounted while browsing so local controls and disclosures survive.
   const [libraryRoute, setLibraryRoute] = useState<string>();
-  const position = useRef<{ y: number; focus: Element | null } | null>(null);
+  const position = useRef<{ y: number; width: number; height: number; focus: Element | null } | null>(null);
   const inLesson = page === "learn" && !!lesson[route]?.stage;
   const active = libraryRoute ? "library" : page;
   const about = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     if (!libraryRoute && position.current) {
-      const { y, focus } = position.current;
+      const { y, width, height, focus } = position.current;
       position.current = null;
       if (focus instanceof HTMLElement) focus.focus({ preventScroll: true });
       window.scrollTo(0, y);
+      if (width !== innerWidth || height !== innerHeight) {
+        focus?.scrollIntoView({ block: "center" });
+      }
     }
   }, [libraryRoute]);
   useEffect(() => {
     function navigate() {
       const next = location.hash;
       if ((inLesson || libraryRoute) && currentPage(next) === "library") {
-        position.current ??= { y: window.scrollY, focus: document.activeElement };
+        position.current ??= {
+          y: window.scrollY,
+          width: innerWidth,
+          height: innerHeight,
+          focus: document.activeElement,
+        };
         setLibraryRoute(next);
       } else {
         if (next !== route) position.current = null;
