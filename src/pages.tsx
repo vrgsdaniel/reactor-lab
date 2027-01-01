@@ -58,7 +58,7 @@ function LessonStatus({
       <progress
         className="lesson-progress block my-2 w-full max-w-xs"
         aria-label={t(atomName)}
-        value={completed || placed ? stages.length : Math.max(0, step - 1)}
+        value={completed ? stages.length : Math.max(0, step - 1)}
         max={stages.length}
       />
     </div>

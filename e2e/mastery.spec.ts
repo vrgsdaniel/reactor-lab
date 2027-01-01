@@ -47,6 +47,11 @@ test("placement survives an interrupted lesson and repeated reviews without extr
   await activate("Same proton count");
   await expect(home.getByText(/^1 XP/)).toBeVisible();
   await expect(home.getByText("Resume lesson")).toBeVisible();
+  for (const tab of [page, home]) {
+    const steps = tab.getByRole("progressbar", { name: "Inside the Atom" });
+    await expect(steps).toHaveAttribute("value", "1");
+    await expect(steps).toHaveAttribute("max", "5");
+  }
   await context.setOffline(false);
   await page.reload();
   await activate("Resume lesson");
