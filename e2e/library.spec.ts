@@ -1,0 +1,123 @@
+import { place } from "./placement";
+import { test, expect } from "@playwright/test";
+
+test("follow a glossary entry to its equation and bibliography offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/#library");
+  const mass = page.getByRole("link", { name: "Mass number", exact: true });
+  await expect(mass).toBeVisible();
+  await context.setOffline(true);
+  await mass.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Mass number" }),
+  ).toBeFocused();
+  await expect(page.getByText("A = Z + N")).toBeVisible();
+  await expect(page.getByRole("link", { name: /IUPAC/ })).toHaveAttribute(
+    "href",
+    "https://goldbook.iupac.org/terms/view/M03726",
+  );
+});
+
+test("return to an open derivation after browsing or going back", async ({
+  page,
+  context,
+}, info) => {
+  await page.goto("/#learn");
+  for (const name of [
+    "Start lesson · 5–10 min",
+    "Make a prediction",
+    "A different element",
+    "Add a neutron",
+    "Explain the pattern",
+    "Working backwards",
+  ]) {
+    await page.getByText(name, { exact: true }).click();
+  }
+  await context.setOffline(true);
+  for (const width of [320, 740]) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : 360 });
+    const cite = page.getByRole("link", { name: /Library · Mass number/ });
+    await cite.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    const y = await page.evaluate(() => scrollY);
+    if (info.project.name === "phone") await cite.tap();
+    else await cite.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Mass number" }),
+    ).toBeVisible();
+    if (width === 320) {
+      await page.getByText("Browse all references").click();
+      await page.getByText("Percentage", { exact: true }).click();
+      await page.getByText("Return to lesson").press("Enter");
+    } else await page.goBack();
+    await expect(cite).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await expect(page.getByText(/13 − 6 = 7/)).toBeVisible();
+  }
+});
+
+test("unknown reference offers a safe route to the index", async ({ page }) => {
+  await page.goto("/#library/%zz");
+  await expect(page.getByRole("alert")).toContainText("Reference unavailable");
+  await page.getByText("Exponent", { exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("link", { name: /Math Is Fun/ })).toHaveAttribute(
+    "href",
+    "https://www.mathsisfun.com/exponent.html",
+  );
+});
+
+test("the Library tab pauses the lesson and preserves placement", async ({
+  page,
+}) => {
+  await page.goto("/#learn");
+  await place(page, 1);
+  for (const name of [
+    "Start Radioactivity",
+    "Make a prediction",
+    "Lose the same number each time",
+    "Play",
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await page.getByRole("navigation").getByText("Library").click();
+  await page.getByText("Return to lesson").click();
+  await expect(
+    page.getByRole("button", { name: "Play", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Expected · 100%")).toBeVisible();
+  await page.getByRole("link", { name: /Library · Exponent/ }).click();
+  await expect(page.getByText("(½)² = ½ × ½ = ¼")).toBeVisible();
+  await page.getByText("Learn", { exact: true }).click();
+  await expect(page.getByText(/^1 XP/)).toBeVisible();
+});
+
+for (const [credit, name, term, url] of [
+  [
+    2,
+    "Where Energy Comes From",
+    "Scientific notation",
+    "https://www.mathsisfun.com/numbers/scientific-notation.html",
+  ],
+  [
+    4,
+    "From Heat to Electricity",
+    "Percentage",
+    "https://www.mathsisfun.com/percentage.html",
+  ],
+] as const) {
+  test(name + " opens the matching classroom reference", async ({ page }) => {
+    await page.goto("/#learn");
+    await place(page, credit);
+    await page.getByText("Start " + name, { exact: true }).click();
+    await page.getByText("Library · " + term + " and source").click();
+    await expect(
+      page.getByRole("link", { name: /Math Is Fun/ }),
+    ).toHaveAttribute("href", url);
+    await page.getByText("Return to lesson").click();
+    await expect(
+      page.getByText("Make a prediction", { exact: true }),
+    ).toBeVisible();
+  });
+}

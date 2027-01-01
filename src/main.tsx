@@ -1,3 +1,4 @@
+import { Library } from "./Library";
 import conversion from "./conversion/en.json";
 import { conversionHash, conversionId, restoreConversion } from "./conversion/Conversion";
 import fission from "./fission/en.json";
@@ -8,7 +9,7 @@ import radioactivity from "./radioactivity/en.json";
 import { radioHash, radioId, restoreRadio } from "./radioactivity/progress";
 import { reading } from "./atom/reading";
 import atom from "./atom/en.json";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import i18n from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
@@ -70,22 +71,50 @@ function App() {
   const [route, setRoute] = useState(() =>
     !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
+  const lesson = {
+    [lessonHash]: progress,
+    [radioHash]: radio.progress,
+    [energyHash]: binding.progress,
+    [conversionHash]: heat.progress,
+    [fissionHash]: splitting.progress,
+  };
   const page = route === "intro" ? "intro"
     : route === "firstExperiment" || route === visitHash ? "lab"
-    : route === lessonHash || route === radioHash || route === energyHash || route === conversionHash || route === fissionHash ? "learn"
+    : Object.hasOwn(lesson, route) ? "learn"
     : currentPage(route);
+  // Keep the lesson mounted while browsing so local controls and disclosures survive.
+  const [libraryRoute, setLibraryRoute] = useState<string>();
+  const position = useRef<{ y: number; focus: Element | null } | null>(null);
+  const inLesson = page === "learn" && !!lesson[route]?.stage;
+  const active = libraryRoute ? "library" : page;
   const about = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    if (!libraryRoute && position.current) {
+      const { y, focus } = position.current;
+      position.current = null;
+      if (focus instanceof HTMLElement) focus.focus({ preventScroll: true });
+      window.scrollTo(0, y);
+    }
+  }, [libraryRoute]);
   useEffect(() => {
     function navigate() {
-      setRoute(location.hash);
+      const next = location.hash;
+      if ((inLesson || libraryRoute) && currentPage(next) === "library") {
+        position.current ??= { y: window.scrollY, focus: document.activeElement };
+        setLibraryRoute(next);
+      } else {
+        if (next !== route) position.current = null;
+        setLibraryRoute(undefined);
+        setRoute(next);
+      }
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
-  }, []);
+  }, [inLesson, libraryRoute, route]);
   useEffect(() => {
-    document.title = page === "intro" ? t("brand") : t(page) + " · " + t("brand");
-  }, [page, t]);
+    document.title = active === "intro" ? t("brand") : t(active) + " · " + t("brand");
+  }, [active, t]);
   if (page === "intro") {
     return (
       <Onboarding onStart={() => {
@@ -111,7 +140,7 @@ function App() {
                   key={key}
                   onClick={() => feedback(preferences)}
                   href={"#" + key}
-                  aria-current={page === key ? "page" : undefined}
+                  aria-current={active === key ? "page" : undefined}
                 >
                   <Icon size={20} aria-hidden />
                   {t(key)}
@@ -165,22 +194,27 @@ function App() {
               fission={splitting.progress}
             />
           )
+        ) : page === "library" ? (
+          <Library route={route} />
         ) : (
-          <SectionPage
-            credit={credit}
-            award={placement.save}
-            key={page}
-            page={page}
-            progress={progress}
-            save={save}
-            lessonRoute={route}
-            radio={radio}
-            energy={binding}
-            fission={splitting}
-            conversion={heat}
-            firstExperiment={route === "firstExperiment"}
-          />
+          <div hidden={!!libraryRoute}>
+            <SectionPage
+              credit={credit}
+              award={placement.save}
+              key={page}
+              page={page}
+              progress={progress}
+              save={save}
+              lessonRoute={route}
+              radio={radio}
+              energy={binding}
+              fission={splitting}
+              conversion={heat}
+              firstExperiment={route === "firstExperiment"}
+            />
+          </div>
         )}
+        {libraryRoute && <Library route={libraryRoute} lesson={route} />}
       </main>
     </>
   );

@@ -141,27 +141,6 @@
           "detail": "Where does the energy go when only part of the heat becomes electricity?"
         }
       ]
-    },
-    "library": {
-      "summary": "Preview key terms and the questions they raise.",
-      "items": [
-        {
-          "name": "Boiling water reactor (BWR)",
-          "detail": "Where does water boil in a BWR?"
-        },
-        {
-          "name": "Control rod",
-          "detail": "What role does a control rod play in a reactor?"
-        },
-        {
-          "name": "Decay heat",
-          "detail": "Why can fuel still produce heat after shutdown?"
-        },
-        {
-          "name": "Pressurized water reactor (PWR)",
-          "detail": "How does a PWR transfer heat between circuits?"
-        }
-      ]
     }
   }
 }

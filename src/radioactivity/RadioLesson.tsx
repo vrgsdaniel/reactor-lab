@@ -1,3 +1,4 @@
+import { Citation } from "../Library";
 import { scaleLinear } from "d3-scale";
 import { Equation } from "../Equation";
 import "./experiment.css";
@@ -35,8 +36,13 @@ function Experiment({
   const done = time === 2;
   useEffect(() => {
     if (!playing || done) return;
+    const pause = () => setPlaying(false);
+    window.addEventListener("hashchange", pause);
     const timer = setTimeout(() => save({ ...progress, time: time + 1 }), 1200);
-    return () => clearTimeout(timer);
+    return () => {
+      window.removeEventListener("hashchange", pause);
+      clearTimeout(timer);
+    };
   }, [playing, done, progress, save, time]);
 
   return (
@@ -265,6 +271,7 @@ export function RadioLesson({
           </button>
         </>
       )}
+      <Citation topic="exponents" />
       <a href="#learn">{t("atom:exit")}</a>
       <a
         href="https://openstax.org/books/college-physics/pages/31-5-half-life-and-activity"
