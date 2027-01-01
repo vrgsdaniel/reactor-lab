@@ -1,3 +1,4 @@
+import { ConversionLab, ConversionLesson, conversionHash, conversionId } from "./conversion/Conversion";
 import { FissionLesson } from "./fission/FissionLesson";
 import { fissionHash, fissionId, visitHash } from "./fission/progress";
 import { EnergyLesson } from "./energy/EnergyLesson";
@@ -57,11 +58,13 @@ export function HomePage({
   radio,
   energy,
   fission,
+  conversion,
 }: {
   progress: Progress;
   radio?: RadioProgress;
   energy?: Progress;
   fission?: Progress;
+  conversion?: Progress;
 }) {
   const { t } = useTranslation();
   return (
@@ -111,6 +114,7 @@ export function HomePage({
           {t("energy:resume")}
         </a>
       )}
+      {conversion?.stage && <a className="cta" href={conversionHash}>{t("conversion:resume")}</a>}
       {fission?.stage && (
         <a className="cta" href={fissionHash}>
           {t("fission:resume")}
@@ -153,7 +157,7 @@ function LessonStart({
   progress: Progress;
   save: (next: Progress) => Promise<void>;
   hash: string;
-  namespace: "atom" | "radioactivity" | "energy" | "fission";
+  namespace: "atom" | "radioactivity" | "energy" | "fission" | "conversion";
 }) {
   const { t } = useTranslation(namespace);
   return (
@@ -195,12 +199,14 @@ export function SectionPage({
   radio,
   energy,
   fission,
+  conversion,
   firstExperiment,
 }: {
   page: keyof typeof en.sections;
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
   lessonRoute: string;
+  conversion: { progress?: Progress; save: (next: Progress) => Promise<void> };
   fission: {
     progress?: Progress;
     save: (next: Progress) => Promise<void>;
@@ -220,12 +226,14 @@ export function SectionPage({
   const isEnergy = lessonRoute === energyHash;
   const energyStart = useRef<HTMLButtonElement>(null);
   const isFission = lessonRoute === fissionHash;
+  const conversionStart = useRef<HTMLButtonElement>(null);
   const fissionStart = useRef<HTMLButtonElement>(null);
   const radioStart = useRef<HTMLButtonElement>(null);
   const lessons = {
     [lessonHash]: { progress, start },
     [radioHash]: { progress: radio.progress, start: radioStart },
     [energyHash]: { progress: energy.progress, start: energyStart },
+    [conversionHash]: { progress: conversion.progress, start: conversionStart },
     [fissionHash]: { progress: fission.progress, start: fissionStart },
   };
   const current = lessons[lessonRoute];
@@ -251,6 +259,8 @@ export function SectionPage({
   }, [started, lessonRoute, current?.start]);
   const { t } = useTranslation();
   if (page === "learn" && !progress) return null;
+  if (lessonRoute === conversionHash && started && conversion.progress)
+    return <ConversionLesson progress={conversion.progress} save={conversion.save} />;
   if (isFission && started && fission.progress)
     return <FissionLesson progress={fission.progress} save={fission.save} />;
   if (isEnergy && started && energy.progress)
@@ -299,6 +309,10 @@ export function SectionPage({
                 {page === "lab" &&
                   "activity" in item &&
                   item.activity === "boiling-point" && <BoilingPoint />}
+                {"activity" in item && item.activity === "conversion" && <ConversionLab />}
+                {"id" in item && item.id === conversionId && conversion.progress && (
+                  <LessonStart ref={conversionStart} progress={conversion.progress} save={conversion.save} hash={conversionHash} namespace="conversion" />
+                )}
                 {"id" in item && item.id === fissionId && fission.progress && (
                   <LessonStart
                     ref={fissionStart}
