@@ -1,3 +1,4 @@
+import { place } from "./placement";
 import { test, expect } from "@playwright/test";
 
 test("predict, compare two half-lives offline and apply the pattern", async ({
@@ -11,6 +12,7 @@ test("predict, compare two half-lives offline and apply the pattern", async ({
   await button("Try Control Rods").press("Enter");
   await button("It falls").click();
   await page.getByRole("navigation").getByText("Learn").click();
+  await place(page, 1);
   const start = button("Start Radioactivity");
   if (info.project.name === "phone") await start.tap();
   else await start.press("Enter");
@@ -52,6 +54,7 @@ test("session-only trials resume separately from Atom when storage is unavailabl
     Object.defineProperty(window, "indexedDB", { value: undefined }),
   );
   await page.goto("/#learn");
+  await place(page, 1);
   await expect(page.getByRole("alert")).toContainText("can’t be saved");
   for (const name of [
     "Start lesson · 5–10 min",
