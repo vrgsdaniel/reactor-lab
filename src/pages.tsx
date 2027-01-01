@@ -229,7 +229,7 @@ export function SectionPage({
 }: {
   credit: Credit;
   award: (ids: string[]) => Promise<void>;
-  page: keyof typeof en.sections;
+  page: "learn" | "lab";
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
   lessonRoute: string;

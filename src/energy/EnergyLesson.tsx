@@ -1,3 +1,4 @@
+import { Citation } from "../Library";
 import { scaleLinear } from "d3-scale";
 import { comparison, separateMass } from "./model";
 import { useEffect, useRef, useState } from "react";
@@ -180,6 +181,7 @@ export function EnergyLesson({
           </button>
         </>
       )}
+      <Citation topic="scientific-notation" />
       <a href="#learn">{t("atom:exit")}</a>
       {stage !== "discovery" && stage !== "prediction" && (
         <>

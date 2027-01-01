@@ -1,3 +1,4 @@
+import { Citation } from "../Library";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stages, type Progress as BaseProgress } from "../atom/progress";
@@ -200,6 +201,7 @@ export function ConversionLesson(props: Lesson) {
   return (
     <section className="atom">
       <Guided {...props} />
+      <Citation topic="percent" />
       <a href="#learn">{t("atom:exit")}</a>
     </section>
   );

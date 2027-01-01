@@ -1,3 +1,4 @@
+import { Citation } from "../Library";
 import { MassExample } from "./MassExample";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -187,6 +188,7 @@ export function AtomLesson({
           </p>
         </>
       )}
+      <Citation topic="mass-number" />
       <button
         className={passed ? "cta" : ""}
         disabled={finishing}
