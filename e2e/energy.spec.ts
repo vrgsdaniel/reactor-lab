@@ -1,3 +1,4 @@
+import { place } from "./placement";
 import { test, expect } from "@playwright/test";
 
 test("compare binding energies and apply the relation offline", async ({
@@ -11,6 +12,7 @@ test("compare binding energies and apply the relation offline", async ({
   await button("Try Control Rods").press("Enter");
   await button("It falls").click();
   await page.getByRole("navigation").getByText("Learn").click();
+  await place(page, 2);
   const start = button("Start Where Energy Comes From");
   if (info.project.name === "phone") await start.tap();
   else await start.press("Enter");
@@ -55,6 +57,7 @@ test("session-only comparison resumes from Home", async ({ page }) => {
     Object.defineProperty(window, "indexedDB", { value: undefined }),
   );
   await page.goto("/#learn");
+  await place(page, 2);
   await expect(page.getByRole("alert")).toContainText("can’t be saved");
   for (const name of [
     "Start Where Energy Comes From",

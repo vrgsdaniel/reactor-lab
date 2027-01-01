@@ -1,4 +1,10 @@
-import { ConversionLab, ConversionLesson, conversionHash, conversionId } from "./conversion/Conversion";
+import { Lock, MasteryPanel, type Credit } from "./MasteryPanel";
+import {
+  ConversionLab,
+  ConversionLesson,
+  conversionHash,
+  conversionId,
+} from "./conversion/Conversion";
 import { FissionLesson } from "./fission/FissionLesson";
 import { fissionHash, fissionId, visitHash } from "./fission/progress";
 import { EnergyLesson } from "./energy/EnergyLesson";
@@ -31,7 +37,13 @@ export const icons = {
   lab: FlaskConical,
   library: LibraryBig,
 };
-function LessonStatus({ progress }: { progress: Progress }) {
+function LessonStatus({
+  progress,
+  placed,
+}: {
+  progress: Progress;
+  placed: boolean;
+}) {
   const { t } = useTranslation("atom");
   const { stage, completed } = progress;
   const step = stage ? stages.indexOf(stage) + 1 : 0;
@@ -41,12 +53,12 @@ function LessonStatus({ progress }: { progress: Progress }) {
       {stage ? (
         <div>{t("step", { step, total: stages.length, name: t(stage) })}</div>
       ) : (
-        !completed && t("new")
+        !completed && (placed ? t("translation:mastery.placed") : t("new"))
       )}
       <progress
         className="lesson-progress block my-2 w-full max-w-xs"
         aria-label={t(atomName)}
-        value={completed ? stages.length : Math.max(0, step - 1)}
+        value={completed || placed ? stages.length : Math.max(0, step - 1)}
         max={stages.length}
       />
     </div>
@@ -54,12 +66,14 @@ function LessonStatus({ progress }: { progress: Progress }) {
 }
 
 export function HomePage({
+  credit,
   progress,
   radio,
   energy,
   fission,
   conversion,
 }: {
+  credit: Credit;
   progress: Progress;
   radio?: RadioProgress;
   energy?: Progress;
@@ -78,7 +92,10 @@ export function HomePage({
         </h1>
         {!progress.stage && !progress.completed && <p>{t("intro")}</p>}
         <h3>{t(atomName)}</h3>
-        <LessonStatus progress={progress} />
+        <LessonStatus
+          progress={progress}
+          placed={credit.placed.includes(lessonId)}
+        />
         {progress.stage ? (
           <a href={lessonHash} className="cta">
             {t("atom:resume")} <ArrowRight size={19} />
@@ -92,12 +109,13 @@ export function HomePage({
       <div className="mt-5">
         <strong>
           {t("atom:next", {
-            name: progress.completed
-              ? t("controlRods.start")
-              : t("atom:challenge"),
+            name:
+              progress.completed || credit.placed.includes(lessonId)
+                ? t("controlRods.start")
+                : t("atom:challenge"),
           })}
         </strong>
-        {progress.completed && (
+        {(progress.completed || credit.placed.includes(lessonId)) && (
           <a className="underline ml-2" href="#lab">
             {t("lab")}
           </a>
@@ -114,12 +132,17 @@ export function HomePage({
           {t("energy:resume")}
         </a>
       )}
-      {conversion?.stage && <a className="cta" href={conversionHash}>{t("conversion:resume")}</a>}
+      {conversion?.stage && (
+        <a className="cta" href={conversionHash}>
+          {t("conversion:resume")}
+        </a>
+      )}
       {fission?.stage && (
         <a className="cta" href={fissionHash}>
           {t("fission:resume")}
         </a>
       )}
+      <MasteryPanel credit={credit} />
       <h2>{t("explore")}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {pages.map((key) => {
@@ -192,6 +215,8 @@ function LessonStart({
 }
 
 export function SectionPage({
+  credit,
+  award,
   page,
   progress,
   save,
@@ -202,6 +227,8 @@ export function SectionPage({
   conversion,
   firstExperiment,
 }: {
+  credit: Credit;
+  award: (ids: string[]) => Promise<void>;
   page: keyof typeof en.sections;
   progress: Progress | undefined;
   save: (next: Progress) => Promise<void>;
@@ -260,7 +287,9 @@ export function SectionPage({
   const { t } = useTranslation();
   if (page === "learn" && !progress) return null;
   if (lessonRoute === conversionHash && started && conversion.progress)
-    return <ConversionLesson progress={conversion.progress} save={conversion.save} />;
+    return (
+      <ConversionLesson progress={conversion.progress} save={conversion.save} />
+    );
   if (isFission && started && fission.progress)
     return <FissionLesson progress={fission.progress} save={fission.save} />;
   if (isEnergy && started && energy.progress)
@@ -283,78 +312,114 @@ export function SectionPage({
           <small>{t("series")}</small>
           <h1>{t(page)}</h1>
           <p>{t("sections." + page + ".summary")}</p>
-          {en.sections[page].items.map((item, index) => (
-            <article key={item.name}>
-              <span>0{index + 1}</span>
-              <div>
-                <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
-                <p>{t("sections." + page + ".items." + index + ".detail")}</p>
-                {page === "lab" &&
-                  "id" in item &&
-                  item.id === "controlRods" && (
+          {page === "learn" && <MasteryPanel credit={credit} award={award} />}
+          {en.sections[page].items.map((item, index) => {
+            const missing =
+              page === "learn" && "id" in item && item.id
+                ? credit.locks[item.id]
+                : [];
+            return (
+              <article key={item.name}>
+                <span>0{index + 1}</span>
+                <div>
+                  <h3>{t("sections." + page + ".items." + index + ".name")}</h3>
+                  <p>{t("sections." + page + ".items." + index + ".detail")}</p>
+                  {page === "lab" &&
+                    "id" in item &&
+                    item.id === "controlRods" && (
+                      <>
+                        <ControlRods
+                          startOpen={
+                            firstExperiment || lessonRoute === visitHash
+                          }
+                        />
+                        {lessonRoute === visitHash && (
+                          <button
+                            className="cta lesson-start"
+                            onClick={() => (location.hash = fissionHash)}
+                          >
+                            {t("fission:return")}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  {page === "lab" &&
+                    "activity" in item &&
+                    item.activity === "boiling-point" && <BoilingPoint />}
+                  {"activity" in item && item.activity === "conversion" && (
+                    <ConversionLab />
+                  )}
+                  {missing.length ? (
+                    <p className="mt-3 font-semibold">
+                      <Lock missing={missing} />
+                    </p>
+                  ) : (
                     <>
-                      <ControlRods
-                        startOpen={firstExperiment || lessonRoute === visitHash}
-                      />
-                      {lessonRoute === visitHash && (
-                        <button
-                          className="cta lesson-start"
-                          onClick={() => (location.hash = fissionHash)}
-                        >
-                          {t("fission:return")}
-                        </button>
+                      {"id" in item &&
+                        item.id === conversionId &&
+                        conversion.progress && (
+                          <LessonStart
+                            ref={conversionStart}
+                            progress={conversion.progress}
+                            save={conversion.save}
+                            hash={conversionHash}
+                            namespace="conversion"
+                          />
+                        )}
+                      {"id" in item &&
+                        item.id === fissionId &&
+                        fission.progress && (
+                          <LessonStart
+                            ref={fissionStart}
+                            progress={fission.progress}
+                            save={fission.save}
+                            hash={fissionHash}
+                            namespace="fission"
+                          />
+                        )}
+                      {"id" in item &&
+                        item.id === energyId &&
+                        energy.progress && (
+                          <LessonStart
+                            ref={energyStart}
+                            progress={energy.progress}
+                            save={energy.save}
+                            hash={energyHash}
+                            namespace="energy"
+                          />
+                        )}
+                      {"id" in item &&
+                        item.id === radioId &&
+                        radio.progress && (
+                          <LessonStart
+                            ref={radioStart}
+                            progress={radio.progress}
+                            save={radio.save}
+                            hash={radioHash}
+                            namespace="radioactivity"
+                          />
+                        )}
+                      {page === "learn" && progress && index === atomIndex && (
+                        <>
+                          <LessonStatus
+                            progress={progress}
+                            placed={credit.placed.includes(lessonId)}
+                          />
+                          <LessonStart
+                            ref={start}
+                            progress={progress}
+                            save={save}
+                            hash={lessonHash}
+                            namespace="atom"
+                          />
+                        </>
                       )}
                     </>
                   )}
-                {page === "lab" &&
-                  "activity" in item &&
-                  item.activity === "boiling-point" && <BoilingPoint />}
-                {"activity" in item && item.activity === "conversion" && <ConversionLab />}
-                {"id" in item && item.id === conversionId && conversion.progress && (
-                  <LessonStart ref={conversionStart} progress={conversion.progress} save={conversion.save} hash={conversionHash} namespace="conversion" />
-                )}
-                {"id" in item && item.id === fissionId && fission.progress && (
-                  <LessonStart
-                    ref={fissionStart}
-                    progress={fission.progress}
-                    save={fission.save}
-                    hash={fissionHash}
-                    namespace="fission"
-                  />
-                )}
-                {"id" in item && item.id === energyId && energy.progress && (
-                  <LessonStart
-                    ref={energyStart}
-                    progress={energy.progress}
-                    save={energy.save}
-                    hash={energyHash}
-                    namespace="energy"
-                  />
-                )}
-                {"id" in item && item.id === radioId && radio.progress && (
-                  <LessonStart
-                    ref={radioStart}
-                    progress={radio.progress}
-                    save={radio.save}
-                    hash={radioHash}
-                    namespace="radioactivity"
-                  />
-                )}
-                {page === "learn" && progress && index === atomIndex && (
-                  <>
-                    <LessonStatus progress={progress} />
-                    <LessonStart
-                      ref={start}
-                      progress={progress}
-                      save={save}
-                      hash={lessonHash}
-                      namespace="atom"
-                    />
-                  </>
-                )}
-              </div>
-            </article>
-          ))}
+                </div>
+              </article>
+            );
+          })}
         </>
       )}
     </section>

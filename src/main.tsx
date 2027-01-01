@@ -21,7 +21,8 @@ import water from "./water.json";
 import { ProfileSettings } from "./settings";
 import { loadPreferences } from "./storage/preferences";
 import { feedback } from "./feedback";
-import { useLessonProgress } from "./storage/progress";
+import { mastery } from "./mastery";
+import { usePlacement, useLessonProgress } from "./storage/progress";
 import { lessonHash, lessonId, restore } from "./atom/progress";
 import { currentPage, pages } from "./navigation";
 import { completeOnboarding, hasCompletedOnboarding } from "./storage/onboarding";
@@ -48,6 +49,24 @@ function App() {
   const splitting = useLessonProgress(fissionId, restoreFission);
   const heat = useLessonProgress(conversionId, restoreConversion);
   const binding = useLessonProgress(energyId, restoreEnergy);
+  const placement = usePlacement();
+  const credit = mastery(
+    {
+      [lessonId]: progress,
+      [radioId]: radio.progress,
+      [energyId]: binding.progress,
+      [conversionId]: heat.progress,
+      [fissionId]: splitting.progress,
+    },
+    placement.progress ?? [],
+  );
+  const ready =
+    progress &&
+    radio.progress &&
+    binding.progress &&
+    heat.progress &&
+    splitting.progress &&
+    placement.progress;
   const [route, setRoute] = useState(() =>
     !location.hash && !hasCompletedOnboarding() ? "intro" : location.hash,
   );
@@ -128,11 +147,28 @@ function App() {
         )}
       </dialog>
       <main className="wrap" aria-live="polite">
-        {(unavailable || radio.unavailable || binding.unavailable || heat.unavailable || splitting.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
-        {page === "home" ? (
-          progress && <HomePage progress={progress} radio={radio.progress} energy={binding.progress} conversion={heat.progress} fission={splitting.progress} />
+        {(placement.unavailable ||
+          unavailable ||
+          radio.unavailable ||
+          binding.unavailable ||
+          heat.unavailable ||
+          splitting.unavailable) && <p role="alert">{t("atom:unsaved")}</p>}
+        {!ready && (page === "home" || page === "learn") ? null : page ===
+          "home" ? (
+          progress && (
+            <HomePage
+              credit={credit}
+              progress={progress}
+              radio={radio.progress}
+              energy={binding.progress}
+              conversion={heat.progress}
+              fission={splitting.progress}
+            />
+          )
         ) : (
           <SectionPage
+            credit={credit}
+            award={placement.save}
             key={page}
             page={page}
             progress={progress}

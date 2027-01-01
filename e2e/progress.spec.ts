@@ -73,9 +73,12 @@ test("finish after restarting at the challenge and keep credit during review", a
   const home = await context.newPage();
   await home.goto("/#home");
   await expect(home.getByText(/Step 5 of 5/)).toBeVisible();
+  await expect(home.getByText(/^0 XP/)).toBeVisible();
   await next.getByText("Finish lesson").press("Enter");
   await expect(next.getByText("Review lesson")).toBeFocused();
   await expect(home.getByText("Lesson complete")).toBeVisible();
+  await expect(home.getByText(/^1 XP/)).toBeVisible();
+  await expect(next.getByText("Start Radioactivity")).toBeVisible();
   await next.reload();
   await expect(next.getByText("Lesson complete")).toBeVisible();
   await next.getByText("Review lesson").click();

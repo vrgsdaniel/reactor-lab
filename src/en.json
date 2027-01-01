@@ -1,4 +1,21 @@
 {
+  "mastery": {
+    "summary": "{{xp}} XP · {{xp}} of {{total}} mastered",
+    "rule": "Each lesson earns 1 XP once, by completion or placement. Master all earlier lessons to unlock the next.",
+    "earned": "Completed",
+    "placed": "Placement credit",
+    "locked": "Locked · Need {{names}} ({{xp}} XP)",
+    "first": "Achievement · First mastery",
+    "all": "Achievement · All available lessons mastered",
+    "test": "Placement test",
+    "retry": "Try again or study this lesson.",
+    "questions": {
+      "inside-the-atom": ["What do isotopes of one element share?", "Same proton count", "Same neutron count", "OpenStax Chemistry 2e §2.3"],
+      "radioactivity": ["After one half-life, what fraction of the original unstable nuclei is expected to remain?", "All remain", "Half remains", "OpenStax College Physics §31.5"],
+      "binding-energy": ["What must you supply to separate a bound nucleus into its particles?", "Energy", "Extra protons", "OpenStax University Physics 3 §10.2"],
+      "splitting-the-atom": ["What happens in fission?", "Two nuclei fuse", "A nucleus splits", "NRC glossary · Fission"]
+    }
+  },
   "onboarding": {
     "title": "Inside a nuclear power station",
     "source": "NRC glossary · Chain reaction",

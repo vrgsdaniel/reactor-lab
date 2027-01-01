@@ -1,3 +1,4 @@
+import { place } from "./placement";
 import { test, expect } from "@playwright/test";
 
 test("return from Control Rods and reconsider a prediction offline", async ({
@@ -14,6 +15,7 @@ test("return from Control Rods and reconsider a prediction offline", async ({
   await page.goto("/");
   await activate("Try Control Rods");
   await page.getByRole("navigation").getByText("Learn").click();
+  await place(page, 3);
   await activate("Start Splitting the Atom");
   await activate("Make a prediction");
   await activate("Heat triggers the next split");
@@ -61,6 +63,7 @@ test("return through browser history without storage", async ({ page }) => {
     Object.defineProperty(window, "indexedDB", { value: undefined }),
   );
   await page.goto("/#learn");
+  await place(page, 3);
   await expect(page.getByRole("alert")).toContainText("can’t be saved");
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).press("Enter");

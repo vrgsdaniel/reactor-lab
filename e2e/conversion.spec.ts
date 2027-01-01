@@ -1,3 +1,4 @@
+import { place } from "./placement";
 import { test, expect } from "@playwright/test";
 
 test("account for heat and work backward offline", async ({
@@ -14,6 +15,7 @@ test("account for heat and work backward offline", async ({
   await page.goto("/");
   await use("Try Control Rods");
   await page.getByRole("navigation").getByText("Learn").click();
+  await place(page, 4);
   await use("Start From Heat to Electricity");
   await use("Make a prediction");
   await use("It rises");
