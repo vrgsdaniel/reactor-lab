@@ -27,8 +27,9 @@ test("placement survives an interrupted lesson and repeated reviews without extr
 }, info) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/#learn");
-  const activate = (name: string) => {
+  const activate = async (name: string) => {
     const target = page.getByText(name, { exact: true });
+    await expect(target).toBeEnabled();
     return info.project.name === "phone" ? target.tap() : target.press("Enter");
   };
   await activate("Start lesson · 5–10 min");
